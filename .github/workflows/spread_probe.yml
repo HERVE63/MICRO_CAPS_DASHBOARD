@@ -1,0 +1,37 @@
+name: Spread feasibility probe
+on:
+  push:
+    branches: [test/spread-collection]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install yfinance
+      - run: python TESTS/SPREAD_PROBE.py
+      - name: Summarize coverage
+        if: always()
+        run: |
+          python - <<'PY'
+          import csv, collections, os
+          with open('spread_probe.csv') as f:
+              rows=list(csv.DictReader(f))
+          groups=collections.defaultdict(collections.Counter)
+          for r in rows:
+              groups[r['symbol'].split('.')[-1] if '.' in r['symbol'] else 'US'][r['status']]+=1
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
+              for market, counts in sorted(groups.items()):
+                  print(market, dict(counts), file=f)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: spread-probe
+          path: spread_probe.csv
+          if-no-files-found: error
