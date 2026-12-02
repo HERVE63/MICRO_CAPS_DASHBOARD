@@ -80,6 +80,8 @@ jobs:
           if [ -f DONNEES/REVUE_MOMENTUM_INTERNE_20261124.json ]; then
             git add DONNEES/REVUE_MOMENTUM_INTERNE_20261124.json
           fi
+          # Les sorties 40M locales ont servi au calcul ; leur publication appartient au workflow quotidien.
+          git restore --worktree -- DONNEES/EXPERIENCE_MOMENTUM_40.csv DONNEES/ETAT_MOMENTUM_QUOTIDIEN.json DONNEES/PREPARATION_HEBDOMADAIRE_MOMENTUM_40.csv
           if git diff --cached --quiet; then exit 0; fi
           git commit -m 'data: confrontation externe et affichage momentum verifies [skip ci]'
           for attempt in 1 2 3; do
