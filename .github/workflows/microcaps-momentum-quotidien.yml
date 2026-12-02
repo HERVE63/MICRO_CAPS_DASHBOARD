@@ -12,7 +12,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: microcaps-momentum-zonebourse
+  group: microcaps-momentum-quotidien-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   tests-et-calculs:
