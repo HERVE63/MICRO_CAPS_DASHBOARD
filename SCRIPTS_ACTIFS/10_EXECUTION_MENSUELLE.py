@@ -29,6 +29,13 @@ def taux():
     p=pd.read_csv(PARAMS).set_index("Parametre")
     return float(p.loc["Frais_achat","Valeur"])/100,float(p.loc["Frais_vente","Valeur"])/100
 
+def journal_avec_ajout(journal_avant, ajout):
+    """Préserve le journal historique octet pour octet ; sérialise seulement les nouvelles lignes."""
+    fin_de_ligne=b"\r\n" if b"\r\n" in journal_avant.split(b"\n",1)[0]+b"\n" else b"\n"
+    separateur=b"" if journal_avant.endswith((b"\n",b"\r")) else fin_de_ligne
+    suite=ajout.to_csv(index=False,header=False,lineterminator=fin_de_ligne.decode()).encode("utf-8")
+    return journal_avant+separateur+suite
+
 def executer(dry_run=False, momentum_context=None):
     charger("07AC_CONTROLER_T0.py").executer()
     maintenant=datetime.now(ZoneInfo("Europe/Paris"))
@@ -70,7 +77,9 @@ def executer(dry_run=False, momentum_context=None):
         return pd.DataFrame()
 
     revue=pd.read_csv(REVUE) if momentum_context is None else pd.DataFrame(momentum_context.get("revue",[]))
-    journal=pd.read_csv(JOURNAL)
+    from io import BytesIO
+    journal_avant=JOURNAL.read_bytes()
+    journal=pd.read_csv(BytesIO(journal_avant))
     replay=charger("05C_REPLAY_PORTEFEUILLE_GERE.py").executer()
     positions=replay["positions"]
     # Le cash residuel legitime ne doit pas bloquer les rotations des positions.
@@ -177,15 +186,17 @@ def executer(dry_run=False, momentum_context=None):
     if dry_run or os.getenv("MICRO_CAPS_DRY_RUN","0")=="1":
         print(f"DRY RUN : {len(ajout)} opération(s), journal inchangé.")
         return ajout
-    nouveau=pd.concat([journal,ajout],ignore_index=True)
+    nouveau=journal_avec_ajout(journal_avant,ajout)
     # Vérifier le journal candidat AVANT publication : un échec n'altère jamais le journal.
     from tempfile import TemporaryDirectory
     with TemporaryDirectory() as temp:
-        candidate=Path(temp)/"JOURNAL.csv";nouveau.to_csv(candidate,index=False)
+        candidate=Path(temp)/"JOURNAL.csv";candidate.write_bytes(nouveau)
         recep=charger("05C_REPLAY_PORTEFEUILLE_GERE.py")
         recep.JOURNAL=candidate;recep.OUTPUT=Path(temp)/"REPLAY.csv"
         recep.executer()
-    tmp=JOURNAL.with_suffix(".tmp");nouveau.to_csv(tmp,index=False);tmp.replace(JOURNAL)
+    if JOURNAL.read_bytes()!=journal_avant:
+        raise RuntimeError("Journal modifié pendant le contrôle ; aucune écriture.")
+    tmp=JOURNAL.with_suffix(".tmp");tmp.write_bytes(nouveau);tmp.replace(JOURNAL)
     print(f"Arbitrage mensuel journalisé : {len(ajout)} opération(s).")
     return ajout
 

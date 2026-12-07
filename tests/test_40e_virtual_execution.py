@@ -90,3 +90,13 @@ def test_fx_is_loaded_only_from_the_requested_closing_date(tmp_path):
   m.load_fx(d,'2026-11-23','GBP')
  path.write_text(json.dumps({'date':'2026-11-23','par_eur':{'GBP':.85}}))
  assert m.load_fx(d,'2026-11-23','GBP')[1]==.85
+
+
+@pytest.mark.parametrize('separator,ending',[(b'\n',True),(b'\r\n',True),(b'\n',False)])
+def test_append_only_preserves_historical_rows_as_bytes(separator,ending):
+ executor=m.load('10_EXECUTION_MENSUELLE.py')
+ original=b'operation,amount,comment'+separator+b'old,01.234000000000000,"champ, conserve"'+(separator if ending else b'')
+ new=pd.DataFrame([{'operation':'new','amount':'2.00','comment':'entrée'}])
+ result=executor.journal_avec_ajout(original,new)
+ assert result.startswith(original)
+ assert result[len(original):]==(b'' if ending else separator)+b'new,2.00,entr\xc3\xa9e'+separator
