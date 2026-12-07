@@ -27,6 +27,29 @@ def assess(row,event,friction):
  if int(row['Volume_derniere_seance'])<=0:return 'VOLUME_NUL'
  return 'ADMISSIBLE_ACHAT'
 
+def rotation_fx(data_dir, pair, loader):
+ source,destination=pair
+ price_date=source['Date_historique']
+ if not price_date or destination['Date_historique']!=price_date:
+  raise ValueError('Clôtures du titulaire et du challenger de dates différentes')
+ currency=source['Devise']
+ if not currency or destination['Devise']!=currency:
+  raise ValueError('Devises du titulaire et du challenger différentes')
+ fx,units_per_euro=loader(data_dir,price_date,currency)
+ return {currency:{'fx_vers_eur':1/units_per_euro}},fx
+
+def execution_window(day, mandate, monthly_window):
+ if mandate.get('arbitrage_virtuel') is not True or mandate.get('aucun_ordre_reel') is not True:
+  return False
+ return day.isoformat()==mandate['execution_exceptionnelle'] or monthly_window(day)
+
+def review_decision(ops, valid_active, threshold, candidates):
+ if ops:
+  return 'ARBITRAGE_VIRTUEL_EXECUTE'
+ if valid_active<threshold:
+  return 'BLOQUE_COUVERTURE_ZONEBOURSE'
+ return 'AUCUN_ACHAT_EXTERNE_ADMISSIBLE' if not candidates else 'PAS_DE_ROTATION_EXECUTABLE'
+
 def main(root=ROOT,asof=None,execute=False):
  asof=asof or datetime.now(timezone.utc);day=asof.astimezone(ZoneInfo('Europe/Paris')).date().isoformat();d=root/'DONNEES'
  config=json.loads((root/'CONFIG/CANDIDATS_EXTERNES_MOMENTUM.json').read_text())
@@ -82,28 +105,27 @@ def main(root=ROOT,asof=None,execute=False):
    duels.append({'Titulaire':held['Ticker'],'Candidat':ext['Ticker'],'Decision':'ROTATION_POSSIBLE' if accepted else 'CONSERVER_TITULAIRE','Motif':ext['Decision_externe'] if not accepted else 'MOMENTUM_CONFIRME_PLUS_FORT','Friction_rotation_pct':friction})
  write(d/'CONFRONTATION_MOMENTUM_EXTERNES.csv',duels,['Titulaire','Candidat','Decision','Motif','Friction_rotation_pct'])
  journal=d/'JOURNAL_ARBITRAGES_GERE.csv';before=journal.read_bytes();ops=0
- mandate=config['mandat'];window=day==mandate['execution_exceptionnelle'] or asof.astimezone(ZoneInfo('Europe/Paris')).weekday()==mandate['jour_hebdomadaire']
+ mandate=config['mandat'];window=execution_window(asof.astimezone(ZoneInfo('Europe/Paris')).date(),mandate,load('10_EXECUTION_MENSUELLE.py').dernier_mardi)
  candidates=[x for x in external if x['Decision_externe']=='ADMISSIBLE_ACHAT' and x['Ticker'] not in active]
  candidates.sort(key=lambda r:tuple(float(r[k]) for k in KEYS),reverse=True)
  pair=None
  for ext in candidates:
   held=[r for r in portfolio if r['Devise']==ext['Devise'] and any(v['Titulaire']==r['Ticker'] and v['Candidat']==ext['Ticker'] and v['Decision']=='ROTATION_POSSIBLE' for v in duels)]
   if held:pair=max(held,key=lambda r:int(r['Rang_momentum'])),ext;break
- if execute and window and len(portfolio)>=35 and pair:
+ if execute and window and len(portfolio)>=engine.MIN_VALIDATED and pair:
   source,destination=pair
   old=read(journal);opid='MC_'+day.replace('-','')+'_'+active[source['Ticker']]+'_SORTIE'
   if not any(x['ID_operation']==opid for x in old):
-   fx=json.loads((d/'FX_REFERENCE_BCE_20261119.json').read_text())
-   if any(r['Date_historique']!=fx['date'] for r in pair):raise ValueError('FX et clôtures de dates différentes')
+   fx_rates,fx_source=rotation_fx(d,pair,adapter.load_fx)
    executor=load('10_EXECUTION_MENSUELLE.py');executor.JOURNAL=journal;executor.PARAMS=root/'CONFIG/PARAMETRES_ARBITRAGE_MICRO_CAPS.csv';oldload=executor.charger
    executor.charger=lambda n:adapter.replay(root) if n=='05C_REPLAY_PORTEFEUILLE_GERE.py' else oldload(n)
    context={'autorisation_date':day,'mode':'VIRTUEL_MOMENTUM_COMMANDE_UTILISATEUR','valides':len(portfolio),
-    'prix':{r['Ticker']:float(r['Cours_devise']) for r in pair},'fx':{r['Devise']:{'fx_vers_eur':1/float(fx['par_eur'][r['Devise']])} for r in pair},
+    'prix':{r['Ticker']:float(r['Cours_devise']) for r in pair},'fx':fx_rates,
     'revue':[{'ID_position':'EXT_'+destination['Ticker'],'Societe':destination['Societe'],'Ticker':destination['Ticker'],'Devise':destination['Devise']}],
     'duels':pd.DataFrame([{'ID_position_source':active[source['Ticker']],'ID_position_destination':'EXT_'+destination['Ticker'],'Type_destination':'CHALLENGER','Part_allocation':1,'Statut_duel':'ALLOCATION_DETERMINEE'}]),
-    'commentaire':'SIMULATION VIRTUELLE décision '+day+' sur clôtures connues du '+source['Date_historique']+' ; challenger externe '+destination['Source']+' ; aucune note MCPA/SSI.'}
+    'commentaire':'SIMULATION VIRTUELLE décision '+day+' sur clôtures connues du '+source['Date_historique']+' ; challenger externe '+destination['Source']+' ; FX BCE '+fx_source['date']+' '+fx_source.get('source','')+' ; aucune note MCPA/SSI.'}
    ops=len(executor.executer(momentum_context=context));rep.executer()
- result={'date_execution':day,'asof_utc':asof.isoformat(),'candidats_repertories':len(registry),'dossiers_relus':len(external),'dossiers_momentum_complets':sum(r['Statut']=='CALCULABLE_ZONEBOURSE_VERIFIE' for r in external),'admissibles_achat':len(candidates),'dossiers_incomplets':len(watch),'positions_actives':len(active),'titulaires_valides_actifs':len(portfolio),'duels_calcules':len(duels),'rotations_possibles':sum(r['Decision']=='ROTATION_POSSIBLE' for r in duels),'operations_ajoutees':ops,'journal_modifie':journal.read_bytes()!=before,'mode_execution_demande':execute,'fenetre_execution':window,'decision':'ARBITRAGE_VIRTUEL_EXECUTE' if ops else 'AUCUN_ACHAT_EXTERNE_ADMISSIBLE' if not candidates else 'PAS_DE_ROTATION_EXECUTABLE','strategie':'MOMENTUM_UNIQUEMENT','seuil':35,'exclusions_portefeuille':json.loads((d/'ETAT_MOMENTUM_QUOTIDIEN.json').read_text())['lignes_exclues'],'surveillance':'File complète réévaluée quotidiennement ; collecte navigateur progressive par priorité, sans prétendre avoir visité tous les dossiers.'}
+ result={'date_execution':day,'asof_utc':asof.isoformat(),'candidats_repertories':len(registry),'dossiers_relus':len(external),'dossiers_momentum_complets':sum(r['Statut']=='CALCULABLE_ZONEBOURSE_VERIFIE' for r in external),'admissibles_achat':len(candidates),'dossiers_incomplets':len(watch),'positions_actives':len(active),'titulaires_valides_actifs':len(portfolio),'duels_calcules':len(duels),'rotations_possibles':sum(r['Decision']=='ROTATION_POSSIBLE' for r in duels),'operations_ajoutees':ops,'journal_modifie':journal.read_bytes()!=before,'mode_execution_demande':execute,'fenetre_execution':window,'decision':review_decision(ops,len(portfolio),engine.MIN_VALIDATED,candidates),'strategie':'MOMENTUM_UNIQUEMENT','seuil':engine.MIN_VALIDATED,'exclusions_portefeuille':json.loads((d/'ETAT_MOMENTUM_QUOTIDIEN.json').read_text())['lignes_exclues'],'surveillance':'File complète réévaluée quotidiennement ; collecte navigateur progressive par priorité, sans prétendre avoir visité tous les dossiers.'}
  (d/'ETAT_CONFRONTATION_EXTERNES.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n');print(json.dumps(result,ensure_ascii=False));return result
 if __name__=='__main__':
  ap=argparse.ArgumentParser();ap.add_argument('--execute',action='store_true');args=ap.parse_args();main(execute=args.execute)

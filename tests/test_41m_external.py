@@ -68,3 +68,46 @@ def test_hvivo_legacy_symbol_requires_verified_isin(isin_correct):
   result=engine.calculate(raw,'HVO.L',datetime(2026,11,21,23,59,tzinfo=timezone.utc))
   assert result['Statut']=='CALCULABLE_ZONEBOURSE_VERIFIE'
   assert result['Devise']=='GBP' and result['Cours_devise']==pytest.approx(.0455)
+
+
+@pytest.mark.parametrize('currency,expected',[('GBP',0.83413),('EUR',1.0)])
+def test_rotation_fx_uses_common_session_and_does_not_fall_back(tmp_path,currency,expected):
+ import shutil
+ adapter=m.load('40E_EXECUTER_MOMENTUM_VIRTUEL.py')
+ for day in ('20261119','20261204'):
+  name=f'FX_REFERENCE_BCE_{day}.json'
+  shutil.copyfile(ROOT/'DONNEES'/name,tmp_path/name)
+ source={'Date_historique':'2026-12-04','Devise':currency}
+ rates,proof=m.rotation_fx(tmp_path,(source,dict(source)),adapter.load_fx)
+ assert rates[currency]['fx_vers_eur']==pytest.approx(1/expected)
+ assert proof['date']=='2026-12-04'
+ (tmp_path/'FX_REFERENCE_BCE_20261204.json').unlink()
+ with pytest.raises(ValueError,match='2026-12-04'):
+  m.rotation_fx(tmp_path,(source,dict(source)),adapter.load_fx)
+
+
+@pytest.mark.parametrize('change,message',[
+ ({'Date_historique':'2026-12-03'},'dates différentes'),
+ ({'Devise':'USD'},'Devises'),
+])
+def test_rotation_fx_refuses_mismatched_closes_or_currencies(tmp_path,change,message):
+ source={'Date_historique':'2026-12-04','Devise':'GBP'}
+ with pytest.raises(ValueError,match=message):
+  m.rotation_fx(tmp_path,(source,source|change),lambda *_:pytest.fail('FX lu avant le contrôle'))
+
+
+@pytest.mark.parametrize('day,expected',[
+ ('2026-11-20',True), ('2026-12-01',False), ('2026-12-07',False), ('2026-12-29',True),
+])
+def test_external_execution_respects_documented_monthly_window(day,expected):
+ from datetime import date
+ mandate=json.loads((ROOT/'CONFIG/CANDIDATS_EXTERNES_MOMENTUM.json').read_text())['mandat']
+ monthly=m.load('10_EXECUTION_MENSUELLE.py').dernier_mardi
+ assert m.execution_window(date.fromisoformat(day),mandate,monthly) is expected
+ assert not m.execution_window(date.fromisoformat(day),mandate|{'arbitrage_virtuel':False},monthly)
+
+
+def test_insufficient_coverage_is_not_reported_as_no_admissible_purchase():
+ assert m.review_decision(0,0,35,[])=='BLOQUE_COUVERTURE_ZONEBOURSE'
+ assert m.review_decision(0,35,35,[])=='AUCUN_ACHAT_EXTERNE_ADMISSIBLE'
+ assert m.review_decision(0,35,35,[object()])=='PAS_DE_ROTATION_EXECUTABLE'
