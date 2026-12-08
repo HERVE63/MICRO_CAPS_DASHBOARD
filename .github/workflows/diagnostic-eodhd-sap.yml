@@ -23,6 +23,7 @@ jobs:
           import urllib.request
           from concurrent.futures import ThreadPoolExecutor
 
+          print('Périmètre du contrôle : SAP.XETRA, cours et comptes.')
           token = os.environ.get("EODHD_DIAG_TOKEN", "").strip()
           if not token:
               sys.exit("Secret EODH_API_KEY indisponible pour ce job.")
