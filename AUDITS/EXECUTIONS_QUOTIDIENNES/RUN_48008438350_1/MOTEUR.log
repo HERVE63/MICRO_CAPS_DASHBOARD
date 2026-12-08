@@ -1,0 +1,220 @@
+================================================================================================
+🚀 MICRO CAPS — EXÉCUTION QUOTIDIENNE V3
+================================================================================================
+Début UTC : 2026-12-08T07:12:28.697645+00:00
+Nombre d'étapes : 8
+
+================================================================================================
+▶ ÉTAPE T0 — Intégrité des références figées
+================================================================================================
+Intégrité T0 SHA256 : OK
+
+✅ ÉTAPE T0 TERMINÉE
+
+================================================================================================
+▶ ÉTAPE 03 — Clôtures + FX
+================================================================================================
+================================================================================
+MICRO CAPS — MOTEUR QUOTIDIEN V3
+================================================================================
+Heure UTC : 2026-12-08 07:12:29
+40 lignes : OK
+Valeur totale : 3763.22 €
+Performance : -5.9195%
+
+Séances utilisées :
+   Marche Date_cloture  Nb
+   Canada   2026-12-07   7
+  Londres   2026-12-07  10
+    Milan   2026-12-07   1
+    Paris   2026-12-07  14
+Stockholm   2026-12-07   3
+      USA   2026-12-07   5
+
+Fichier TEST : /home/runner/work/MICRO_CAPS_DASHBOARD/MICRO_CAPS_DASHBOARD/DONNEES/TEST_MOTEUR_V3.csv
+
+🔒 T0 non modifié.
+🔒 DERNIER_ETAT_MICRO_CAPS.csv non modifié.
+
+✅ ÉTAPE 03 TERMINÉE
+
+================================================================================================
+▶ ÉTAPE 03C — Actions corporatives
+================================================================================================
+============================================================================================
+🏢 MICRO CAPS — ACTIONS CORPORATIVES POST-T0
+============================================================================================
+Événements détectés : 2
+Dividendes : 2
+Splits     : 0
+
+ ID_ligne       Societe Ticker Devise Date_evenement Type_evenement  Valeur_evenement    Statut_traitement         Source
+       20       Tristel TSTL.L    GBP     2026-11-26      DIVIDENDE              9.23 DETECTE_NON_APPLIQUE YAHOO_YFINANCE
+       12 ROK Resources  ROK.V    CAD     2026-12-04      DIVIDENDE              0.03 DETECTE_NON_APPLIQUE YAHOO_YFINANCE
+
+Fichier TEST : /home/runner/work/MICRO_CAPS_DASHBOARD/MICRO_CAPS_DASHBOARD/DONNEES/TEST_ACTIONS_CORPORATIVES_V3.csv
+
+⚠️ Événements détectés mais NON appliqués.
+🔒 Aucun cash crédité
+🔒 Aucune quantité modifiée
+🔒 T0 inchangé
+
+✅ ÉTAPE 03C TERMINÉE
+
+================================================================================================
+▶ ÉTAPE 04 — Contrôle qualité
+================================================================================================
+====================================================================================================
+🛡️ MICRO CAPS — CONTROLE QUALITE V3.4
+====================================================================================================
+ ID_ligne                     Societe Date_precedente Date_cloture Variation_JJ_pct Performance_depuis_T0_pct Statut_qualite
+        1                Intellicheck      2026-12-04   2026-12-07           -8.24%                   -28.38%             OK
+        2                  InfuSystem      2026-12-04   2026-12-07           -2.76%                   +20.68%             OK
+        3            One Stop Systems      2026-12-04   2026-12-07           -5.19%                   -44.57%             OK
+        4                    Crexendo      2026-12-04   2026-12-07           -0.63%                   -17.04%             OK
+        5               Lifeway Foods      2026-12-04   2026-12-07           -1.08%                    -4.31%             OK
+        6                   ActiveOps      2026-12-04   2026-12-07           +0.00%                   -54.72%             OK
+        7                        STIF      2026-12-04   2026-12-07           +0.00%                   -59.43%             OK
+        8                     MEMSCAP      2026-12-04   2026-12-07           +0.00%                    -2.83%             OK
+        9            Firan Technology      2026-12-04   2026-12-07           -5.72%                   +39.51%             OK
+       10                 Electrovaya      2026-12-04   2026-12-07           -6.24%                   -39.68%             OK
+       11        Covalon Technologies      2026-12-04   2026-12-07           +5.33%                   +11.99%             OK
+       12               ROK Resources      2026-12-04   2026-12-07           -3.23%                    -1.84%             OK
+       13             Made Tech Group      2026-12-04   2026-12-07           +0.00%                   +11.01%             OK
+       14          Zoomd Technologies      2026-12-04   2026-12-07           +0.00%                   -20.09%             OK
+       15                    CEMATRIX      2026-12-04   2026-12-07           -2.33%                   -10.25%             OK
+       16                 CTT Systems      2026-12-04   2026-12-07           +0.00%                   +18.29%             OK
+       17               ICAPE Holding      2026-12-04   2026-12-07           +0.00%                   +12.07%             OK
+       18                       Plejd      2026-12-04   2026-12-07           +0.00%                   -12.74%             OK
+       19             Software Circle      2026-12-04   2026-12-07           +0.00%                    -7.92%             OK
+       20                     Tristel      2026-12-04   2026-12-07           +0.00%                    -3.22%             OK
+       21              Generic Sweden      2026-12-04   2026-12-07           +0.00%                    -5.71%             OK
+       22  Light Science Technologies      2026-12-04   2026-12-07           +0.00%                   -34.97%             OK
+       23                     Growens      2026-12-04   2026-12-07           +0.00%                    -0.57%             OK
+       24                     Hardide      2026-12-04   2026-12-07           +0.00%                   +30.70%             OK
+       25          Kenorland Minerals      2026-12-04   2026-12-07           -6.83%                    -4.77%             OK
+       26                   Sidetrade      2026-12-04   2026-12-07           +0.00%                    +5.33%             OK
+       27                   Cerillion      2026-12-04   2026-12-07           +0.00%                   +16.11%             OK
+       28      Transense Technologies      2026-12-04   2026-12-07           +0.00%                   +37.26%             OK
+       29                Pulsar Group      2026-12-04   2026-12-07           +0.00%                   -22.26%             OK
+       30         Hargreaves Services      2026-12-04   2026-12-07           +0.00%                   +13.83%             OK
+       31                   Broadpeak      2026-12-04   2026-12-07           +0.00%                   -27.23%             OK
+       32                      Entech      2026-12-04   2026-12-07           +0.00%                    -7.53%             OK
+       33  Diagnostic Medical Systems      2026-12-04   2026-12-07           +0.00%                    +2.20%             OK
+       34                  StreamWIDE      2026-12-04   2026-12-07           +0.00%                    -9.68%             OK
+       35                   Sogeclair      2026-12-04   2026-12-07           +0.00%                    +9.52%             OK
+       36 Mon Courtier Énergie Groupe      2026-12-04   2026-12-07           +0.00%                   -11.43%             OK
+       37                       2CRSi      2026-12-04   2026-12-07           +0.00%                   -28.08%             OK
+       38                      WALLIX      2026-12-04   2026-12-07           +0.00%                    -1.71%             OK
+       39                      Arcure      2026-12-04   2026-12-07           +0.00%                   +14.36%             OK
+       40                        IEVA      2026-12-04   2026-12-07           +0.00%                   -18.71%             OK
+
+Synthèse :
+Statut_qualite
+OK    40
+
+Alertes à vérifier : 0
+Erreurs bloquantes : 0
+
+🔒 Une ALERTE >25 % conserve le cours observé, mais bloque l'historisation officielle tant qu'elle est EN_ATTENTE.
+🔒 Une perte réelle CONFIRMEE sera comptée intégralement.
+
+✅ ÉTAPE 04 TERMINÉE
+
+================================================================================================
+▶ ÉTAPE 04B — Résolution économique
+================================================================================================
+============================================================================================
+🧠 MICRO CAPS — MOTEUR ÉCONOMIQUE RÉSOLU
+============================================================================================
+Lignes : 40
+Sans anomalie : 40
+Mouvements réels confirmés : 0
+Faux prix corrigés : 0
+Valeur témoin résolue : 3763.2187 €
+
+Fichier TEST : /home/runner/work/MICRO_CAPS_DASHBOARD/MICRO_CAPS_DASHBOARD/DONNEES/TEST_MOTEUR_RESOLU_V3.csv
+
+🔒 Aucun historique modifié
+🔒 T0 non modifié
+
+✅ ÉTAPE 04B TERMINÉE
+
+================================================================================================
+▶ ÉTAPE 05 — Portefeuilles
+================================================================================================
+============================================================================================
+🔁 MICRO CAPS — REPLAY PORTEFEUILLE GÉRÉ V2
+============================================================================================
+Opérations journalisées : 0
+Positions actives : 40
+Positions sorties archivées : 0
+Cash disponible : 0.0000 €
+
+Comparaison état initial / replay : IDENTIQUE
+
+Fichier TEST :
+/home/runner/work/MICRO_CAPS_DASHBOARD/MICRO_CAPS_DASHBOARD/DONNEES/TEST_ETAT_GERE_RECONSTRUIT.csv
+
+🔒 Journal non modifié
+🔒 Etat initial non modifié
+🔒 T0 non modifié
+============================================================================================
+📊 MICRO CAPS — PORTEFEUILLES V2
+============================================================================================
+Témoin       : 3763.218732 € | -5.919532%
+Géré titres  : 3763.218732 €
+Cash géré    : 0.000000 €
+Géré total   : 3763.218732 € | -5.919532%
+Alpha gestion: +0.0000000000 point
+Positions gérées actives : 40
+Positions archivées : 0
+
+Fichier TEST : /home/runner/work/MICRO_CAPS_DASHBOARD/MICRO_CAPS_DASHBOARD/DONNEES/TEST_PORTEFEUILLES_V3.csv
+
+✅ ÉTAPE 05 TERMINÉE
+
+================================================================================================
+▶ ÉTAPE 06 — Benchmarks
+================================================================================================
+======================================================================================
+📊 MICRO CAPS — BENCHMARKS V3
+======================================================================================
+       Benchmark Date_cloture     Cours_T0 Cours_cloture Base_100 Performance_pct
+         S&P 500   2026-12-07  7666.450195   7222.540039  94.2097        -5.7903%
+      Nasdaq-100   2026-12-07 30501.560547  26454.179688  86.7306       -13.2694%
+STOXX Europe 600   2026-12-07   626.650024    654.989990 104.5225        +4.5225%
+
+Fichier TEST : /home/runner/work/MICRO_CAPS_DASHBOARD/MICRO_CAPS_DASHBOARD/DONNEES/TEST_BENCHMARKS_V3.csv
+
+🔒 Aucune barre intraday admise.
+
+✅ ÉTAPE 06 TERMINÉE
+
+================================================================================================
+▶ ÉTAPE 07B — Historique officiel
+================================================================================================
+==============================================================================================
+📚 MICRO CAPS — AJOUT HISTORIQUE V3
+==============================================================================================
+Date candidate : 2026-12-07
+Garde-barrière : PRETE_A_AJOUTER
+
+✅ JOURNÉE AJOUTÉE
+Date : 2026-12-07
+Témoin : 3763.22 € | -5.9195%
+Géré   : 3763.22 € | -5.9195%
+Alpha  : +0.0000 point
+
+Nombre de dates officielles : 38
+
+✅ ÉTAPE 07B TERMINÉE
+
+================================================================================================
+🏁 CHAÎNE QUOTIDIENNE TERMINÉE
+================================================================================================
+Fin UTC   : 2026-12-08T07:12:50.104018+00:00
+Durée      : 21.41 secondes
+
+🔒 T0 jamais modifié par l'orchestrateur
+🔒 CPI / ETF hors périmètre
