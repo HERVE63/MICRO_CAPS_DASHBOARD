@@ -1,0 +1,52 @@
+name: Diagnostic indices STOXX
+on:
+  push:
+    branches:
+      - diagnostic/eodhd-sap-20261208
+permissions: {}
+jobs:
+  indices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      EODHD_DIAG_TOKEN: ${{ secrets.EODH_API_KEY }}
+    steps:
+      - name: Vérifier les séries des deux indices
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, os, sys, urllib.error, urllib.parse, urllib.request
+          from concurrent.futures import ThreadPoolExecutor
+
+          token = os.environ.get("EODHD_DIAG_TOKEN", "").strip()
+          if not token:
+              sys.exit("Secret absent.")
+          symbols = {"SCXGR": "CH0102792238", "MCXGR": "CH0102792212"}
+          dates = ("2026-06-04", "2026-06-05", "2026-12-04", "2026-12-07")
+
+          def fetch(path, args):
+              query = urllib.parse.urlencode({"api_token": token, "fmt": "json", **args})
+              try:
+                  with urllib.request.urlopen("https://eodhd.com/api/" + path + "?" + query, timeout=15) as result:
+                      return result.status, json.load(result)
+              except urllib.error.HTTPError as error:
+                  return error.code, None
+              except (urllib.error.URLError, TimeoutError, ValueError):
+                  return None, None
+
+          eo_status, catalog = fetch("exchange-symbol-list/INDX", {})
+          print("STOXX_PILOT " + json.dumps({"catalog_http": eo_status, "catalog_rows": len(catalog) if isinstance(catalog, list) else 0}))
+          for code, isin in symbols.items():
+              matches = [r for r in catalog if r.get("Code") == code or r.get("Isin") == isin or r.get("ISIN") == isin] if isinstance(catalog, list) else []
+              print("STOXX_PILOT " + json.dumps({"code": code, "matches": [{k: r.get(k) for k in ("Code", "Name", "Currency", "Isin", "ISIN")} for r in matches[:5]]}))
+
+          def probe(code):
+              status, rows = fetch("eod/" + code + ".INDX", {"from": "2026-06-04", "to": "2026-12-07", "period": "d"})
+              values = {row["date"]: row.get("adjusted_close", row.get("close"))
+                        for row in rows if isinstance(row, dict) and row.get("date") in dates} if isinstance(rows, list) else {}
+              return {"code": code, "http": status, "dates": values}
+
+          with ThreadPoolExecutor(max_workers=2) as pool:
+              for row in pool.map(probe, symbols):
+                  print("STOXX_PILOT " + json.dumps(row))
+          PY
