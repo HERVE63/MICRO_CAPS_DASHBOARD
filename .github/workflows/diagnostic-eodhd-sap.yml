@@ -1,0 +1,59 @@
+name: Diagnostic EODHD SAP
+on:
+  push:
+    branches:
+      - diagnostic/eodhd-sap-20261208
+permissions: {}
+jobs:
+  sap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      EODHD_DIAG_TOKEN: ${{ secrets.EODH_API_KEY }}
+    steps:
+      - name: Tester les cours et les comptes de SAP
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import sys
+          import urllib.error
+          import urllib.parse
+          import urllib.request
+          from concurrent.futures import ThreadPoolExecutor
+
+          token = os.environ.get("EODHD_DIAG_TOKEN", "").strip()
+          if not token:
+              sys.exit("Secret EODH_API_KEY indisponible pour ce job.")
+
+          def test(endpoint, extra):
+              query = urllib.parse.urlencode({"api_token": token, "fmt": "json", **extra})
+              url = "https://eodhd.com/api/" + endpoint + "/SAP.XETRA?" + query
+              try:
+                  with urllib.request.urlopen(url, timeout=20) as response:
+                      data = json.load(response)
+                      status = response.status
+              except urllib.error.HTTPError as error:
+                  return False, f"{endpoint}: HTTP {error.code}"
+              except (urllib.error.URLError, TimeoutError, ValueError):
+                  return False, f"{endpoint}: erreur réseau ou JSON invalide"
+              if endpoint == "eod":
+                  dates = [row["date"] for row in data if isinstance(row, dict) and row.get("adjusted_close") is not None and row.get("date")] if isinstance(data, list) else []
+                  ok = bool(dates)
+                  details = f"{len(dates)} clôtures ajustées" + (f", dernière date {max(dates)}" if dates else "")
+              else:
+                  financials = data.get("Financials", data) if isinstance(data, dict) else {}
+                  counts = {name: len(financials.get(name, {}).get("yearly", {})) for name in ("Income_Statement", "Balance_Sheet", "Cash_Flow")}
+                  ok = all(count >= 5 for count in counts.values())
+                  details = ", ".join(f"{name}: {count} exercices" for name, count in counts.items())
+              return ok, f"{endpoint}: HTTP {status}, {details}"
+
+          with ThreadPoolExecutor(max_workers=2) as pool:
+              prices = pool.submit(test, "eod", {"from": "2026-12-01", "to": "2026-12-07", "period": "d"})
+              accounts = pool.submit(test, "fundamentals", {"filter": "Financials"})
+              results = [prices.result(), accounts.result()]
+          for _, message in results:
+              print(message)
+          sys.exit(0 if all(ok for ok, _ in results) else 1)
+          PY
