@@ -24,7 +24,7 @@ def identity(r):
 
 def when(r): return datetime.fromisoformat(r['consulted_at'].replace('Z','+00:00'))
 
-def enrich(current,archives,asof):
+def prepare(current,archives,asof):
     ident, header_day=identity(current)
     now=when(current)
     if now>asof: raise ValueError('Preuve du futur')
@@ -56,7 +56,13 @@ def enrich(current,archives,asof):
         raise ValueError('Clôture récente non exploitable')
     merged=dict(current,history=[{'requested':'Clôtures exactes Zonebourse et provenance par date','text':'\n'.join(assembled[d][0] for d in sorted(assembled,reverse=True) if d not in conflict)}])
     v=eng.calculate(merged,ticker,asof)
-    return v,{d.isoformat():assembled[d][1] for d in sorted(assembled) if d not in conflict},sorted(str(d) for d in conflict)
+    provenance={d.isoformat():assembled[d][1] for d in sorted(assembled) if d not in conflict}
+    merged['provenance_historique']=provenance
+    return merged,v,provenance,sorted(str(d) for d in conflict)
+
+def enrich(current,archives,asof):
+    _,result,origins,conflicts=prepare(current,archives,asof)
+    return result,origins,conflicts
 
 if __name__ == '__main__':
     args=argparse.ArgumentParser(description=__doc__)
