@@ -44,8 +44,21 @@ jobs:
             python SCRIPTS_ACTIFS/40E_EXECUTER_MOMENTUM_VIRTUEL.py --revue-24
             python SCRIPTS_ACTIFS/41M_CONFRONTATION_EXTERNES.py
           else
-            python SCRIPTS_ACTIFS/ZONEBOURSE_MOMENTUM_40_GATE.py
-            python SCRIPTS_ACTIFS/41M_CONFRONTATION_EXTERNES.py --execute
+            gate_status=0
+            python SCRIPTS_ACTIFS/ZONEBOURSE_MOMENTUM_40_GATE.py || gate_status=$?
+            case "$gate_status" in
+              0) python SCRIPTS_ACTIFS/41M_CONFRONTATION_EXTERNES.py --execute ;;
+              2)
+                # En cas de cotations insuffisantes, qualifier les preuves externes
+                # en lecture seule et archiver le diagnostic sans republier le site.
+                journal_avant=$(sha256sum DONNEES/JOURNAL_ARBITRAGES_GERE.csv)
+                python SCRIPTS_ACTIFS/41M_CONFRONTATION_EXTERNES.py
+                [ "$journal_avant" = "$(sha256sum DONNEES/JOURNAL_ARBITRAGES_GERE.csv)" ]
+                echo "diagnostic_only=true" >> "$GITHUB_OUTPUT"
+                exit 0
+                ;;
+              *) exit "$gate_status" ;;
+            esac
           fi
           python SCRIPTS_ACTIFS/08M_GENERER_DASHBOARD_MOMENTUM.py
       - name: Archiver les preuves
@@ -70,7 +83,7 @@ jobs:
             DONNEES/FX_REFERENCE_BCE_*.json
             DONNEES/REVUE_MOMENTUM_*_20261124.json
       - name: Sauvegarder le journal et le portefeuille gere
-        if: success()
+        if: success() && steps.execute.outputs.diagnostic_only != 'true'
         env:
           EXPECTED_HEAD: ${{ github.sha }}
         run: |
