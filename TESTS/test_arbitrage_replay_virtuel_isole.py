@@ -32,7 +32,9 @@ def executer():
         params = tmp / "PARAMETRES_ARBITRAGE_MICRO_CAPS.csv"
         revue = tmp / "REVUE_HEBDOMADAIRE_MCPA_IPS.csv"
         shutil.copy2(ROOT / "DONNEES/ETAT_INITIAL_PORTEFEUILLE_GERE.csv", init)
-        shutil.copy2(ROOT / "DONNEES/JOURNAL_ARBITRAGES_GERE.csv", journal)
+        official_journal = ROOT / "DONNEES/JOURNAL_ARBITRAGES_GERE.csv"
+        official_before = official_journal.read_bytes()
+        pd.read_csv(official_journal, nrows=0).to_csv(journal, index=False)
         shutil.copy2(ROOT / "CONFIG/PARAMETRES_ARBITRAGE_MICRO_CAPS.csv", params)
         original_journal = journal.read_bytes()
         original_initial = init.read_bytes()
@@ -197,6 +199,7 @@ def executer():
                 os.environ.pop("MICRO_CAPS_FORCE_MENSUEL", None)
             else:
                 os.environ["MICRO_CAPS_FORCE_MENSUEL"] = ancien_force
+        assert official_journal.read_bytes() == official_before
         print("09B -> 10 -> 05C OK : 40 positions, vente, entree, frais 2.5%, replay, cash residuel, refus cash negatif, aucune mutation officielle.")
 
 
