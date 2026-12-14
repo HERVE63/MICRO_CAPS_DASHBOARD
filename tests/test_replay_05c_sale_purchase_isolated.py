@@ -6,6 +6,8 @@ import pandas as pd
 
 ROOT=Path(__file__).resolve().parents[1]
 def test_05c_sale_then_purchase():
+    official_journal = ROOT/"DONNEES/JOURNAL_ARBITRAGES_GERE.csv"
+    original_journal = official_journal.read_bytes()
     with tempfile.TemporaryDirectory() as t:
         b=Path(t)
         for d in ("SCRIPTS_ACTIFS","DONNEES","CONFIG"): (b/d).mkdir()
@@ -31,4 +33,4 @@ def test_05c_sale_then_purchase():
         assert positions.loc[positions["ID_position"].astype(str)=="1","Statut"].iloc[0]=="SORTI"
         q=float(positions.loc[positions["ID_position"].astype(str)=="NEW_SIM_B","Quantite"].iloc[0])
         assert abs(q-(proceeds-fee)/20)<1e-8
-        assert pd.read_csv(ROOT/"DONNEES/JOURNAL_ARBITRAGES_GERE.csv").empty
+        assert official_journal.read_bytes() == original_journal
