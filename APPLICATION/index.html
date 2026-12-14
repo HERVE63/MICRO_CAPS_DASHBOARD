@@ -106,7 +106,7 @@
 </script>
 <!-- /momentum-banner-v1 -->
 <section class="momentum-home" aria-label="Micro Caps Momentum">
-<h2>Bilan Momentum</h2>
+<h2>Comparaison Momentum depuis le T0</h2>
 <div id="momentum-valuation" aria-live="polite">Chargement du dernier bilan Momentum…</div>
 <p><a href="https://microcaps-momentum.goodborage.chatgpt.site">Tableau privé : géré et témoin, ligne par ligne</a></p>
 </section>
@@ -138,16 +138,22 @@
       const decimal = new Intl.NumberFormat("fr-FR", {minimumFractionDigits: 2, maximumFractionDigits: 2});
       const signed = new Intl.NumberFormat("fr-FR", {signDisplay: "exceptZero", minimumFractionDigits: 2, maximumFractionDigits: 2});
       const date = b.seance.split("-").reverse().join("/");
-      const cards = document.createElement("div"); cards.className = "momentum-balance";
-      for (const [label, p] of [["Géré", b.gere], ["Témoin", b.temoin]]) {
-        const card = document.createElement("article");
-        card.append(make("h3", label), make("strong", euro.format(p.total_eur)),
-          make("p", "Espèces : " + euro.format(p.especes_eur)),
-          make("p", "Base 100 : " + decimal.format(100 + p.performance_pct) + " · " + signed.format(p.performance_pct) + " %"));
-        cards.append(card);
+      const table = document.createElement("table");
+      const header = table.createTHead().insertRow();
+      for (const label of ["Portefeuille", "Base 100", "Perf.", "Solde"]) header.append(make("th", label));
+      const body = table.createTBody();
+      for (const [label, p] of [["Géré Momentum", b.gere], ["Témoin statique", b.temoin]]) {
+        const row = body.insertRow();
+        for (const value of [label, decimal.format(100 + p.performance_pct), signed.format(p.performance_pct) + " %", euro.format(p.total_eur)]) {
+          row.append(make("td", value));
+        }
       }
-      const note = make("p", b.provisoire ? "Total provisoire : Plejd reportée au 30 septembre." : "");
-      valuation.replaceChildren(make("p", "Clôture du " + date), cards, make("p", "Écart géré − témoin : " + euro.format(b.gere.total_eur - b.temoin.total_eur)), note);
+      const gap = signed.format(b.gere.performance_pct - b.temoin.performance_pct);
+      const note = make("p", b.provisoire ? "Bilan provisoire. Plejd reportée au 30 septembre." : "");
+      valuation.replaceChildren(make("p", "Clôture du " + date), table,
+        make("p", "Écart géré − témoin : " + gap + " pt · " + euro.format(b.gere.total_eur - b.temoin.total_eur)),
+        make("p", "Espèces géré : " + euro.format(b.gere.especes_eur) + " · témoin : " + euro.format(b.temoin.especes_eur)),
+        note);
     }
     holdings.replaceChildren(...snapshot.positions.map(position => {
       const row = document.createElement("tr");
