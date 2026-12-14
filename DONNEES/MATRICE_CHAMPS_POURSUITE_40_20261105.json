@@ -11611,16 +11611,16 @@
     "ticker": "ZOMD.V",
     "bloc": "croissance",
     "champ": "revision_bpa_30j_pct",
-    "statut": "NON_APPLICABLE",
-    "motif": "Consensus Yahoo pour un même exercice : BPA actuel 0.025, BPA à J-30 0.0, devise USD. Variation (actuel/antérieur -1). Pas une révision d’objectif de cours; instantanés de consensus secondaires à rapprocher. Base antérieure non positive : pourcentage non interprétable selon cette convention.",
+    "statut": "RENSEIGNE",
+    "motif": "Consensus Yahoo pour un même exercice : BPA actuel 0.015, BPA à J-30 0.025, devise USD. Variation (actuel/antérieur -1). Pas une révision d’objectif de cours; instantanés de consensus secondaires à rapprocher.",
     "source": "https://query1.finance.yahoo.com/v10/finance/quoteSummary/ZOMD.V?modules=earningsTrend"
   },
   {
     "ticker": "ZOMD.V",
     "bloc": "croissance",
     "champ": "revision_bpa_90j_pct",
-    "statut": "NON_APPLICABLE",
-    "motif": "Consensus Yahoo pour un même exercice : BPA actuel 0.025, BPA à J-90 0.0, devise USD. Variation (actuel/antérieur -1). Pas une révision d’objectif de cours; instantanés de consensus secondaires à rapprocher. Base antérieure non positive : pourcentage non interprétable selon cette convention.",
+    "statut": "RENSEIGNE",
+    "motif": "Consensus Yahoo pour un même exercice : BPA actuel 0.015, BPA à J-90 0.025, devise USD. Variation (actuel/antérieur -1). Pas une révision d’objectif de cours; instantanés de consensus secondaires à rapprocher.",
     "source": "https://query1.finance.yahoo.com/v10/finance/quoteSummary/ZOMD.V?modules=earningsTrend"
   },
   {
@@ -18524,15 +18524,15 @@
     "bloc": "croissance",
     "champ": "revision_bpa_30j_pct",
     "statut": "NON_APPLICABLE",
-    "motif": "Consensus Yahoo pour un même exercice : BPA actuel -0.001, BPA à J-30 0.0, devise GBP. Variation (actuel/antérieur -1). Pas une révision d’objectif de cours; instantanés de consensus secondaires à rapprocher. Base antérieure non positive : pourcentage non interprétable selon cette convention.",
+    "motif": "Consensus Yahoo pour un même exercice : BPA actuel 0.0, BPA à J-30 0.0, devise GBP. Variation (actuel/antérieur -1). Pas une révision d’objectif de cours; instantanés de consensus secondaires à rapprocher. Base antérieure non positive : pourcentage non interprétable selon cette convention.",
     "source": "https://query1.finance.yahoo.com/v10/finance/quoteSummary/LST.L?modules=earningsTrend"
   },
   {
     "ticker": "LST.L",
     "bloc": "croissance",
     "champ": "revision_bpa_90j_pct",
-    "statut": "NON_APPLICABLE",
-    "motif": "Consensus Yahoo pour un même exercice : BPA actuel -0.001, BPA à J-90 0.0, devise GBP. Variation (actuel/antérieur -1). Pas une révision d’objectif de cours; instantanés de consensus secondaires à rapprocher. Base antérieure non positive : pourcentage non interprétable selon cette convention.",
+    "statut": "RENSEIGNE",
+    "motif": "Consensus Yahoo pour un même exercice : BPA actuel 0.0, BPA à J-90 0.001, devise GBP. Variation (actuel/antérieur -1). Pas une révision d’objectif de cours; instantanés de consensus secondaires à rapprocher.",
     "source": "https://query1.finance.yahoo.com/v10/finance/quoteSummary/LST.L?modules=earningsTrend"
   },
   {
