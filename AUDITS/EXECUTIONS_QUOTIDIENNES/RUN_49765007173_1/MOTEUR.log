@@ -1,0 +1,205 @@
+================================================================================================
+🚀 MICRO CAPS — EXÉCUTION QUOTIDIENNE V3
+================================================================================================
+Début UTC : 2026-12-16T09:34:11.212084+00:00
+Nombre d'étapes : 8
+
+================================================================================================
+▶ ÉTAPE T0 — Intégrité des références figées
+================================================================================================
+Intégrité T0 SHA256 : OK
+
+✅ ÉTAPE T0 TERMINÉE
+
+================================================================================================
+▶ ÉTAPE 03 — Clôtures + FX
+================================================================================================
+================================================================================
+MICRO CAPS — MOTEUR QUOTIDIEN V3
+================================================================================
+Heure UTC : 2026-12-16 09:34:13
+40 lignes : OK
+Valeur totale : 3748.46 €
+Performance : -6.2886%
+
+Séances utilisées :
+   Marche Date_cloture  Nb
+   Canada   2026-12-15   7
+  Londres   2026-12-15  10
+    Milan   2026-12-15   1
+    Paris   2026-12-15  14
+Stockholm   2026-12-15   3
+      USA   2026-12-15   5
+
+Fichier TEST : /home/runner/work/MICRO_CAPS_DASHBOARD/MICRO_CAPS_DASHBOARD/DONNEES/TEST_MOTEUR_V3.csv
+
+🔒 T0 non modifié.
+🔒 DERNIER_ETAT_MICRO_CAPS.csv non modifié.
+
+✅ ÉTAPE 03 TERMINÉE
+
+================================================================================================
+▶ ÉTAPE 03C — Actions corporatives
+================================================================================================
+============================================================================================
+🏢 MICRO CAPS — ACTIONS CORPORATIVES POST-T0
+============================================================================================
+Événements détectés : 3
+Dividendes : 3
+Splits     : 0
+
+ ID_ligne       Societe Ticker Devise Date_evenement Type_evenement  Valeur_evenement    Statut_traitement         Source
+       20       Tristel TSTL.L    GBP     2026-11-26      DIVIDENDE              9.23 DETECTE_NON_APPLIQUE YAHOO_YFINANCE
+       12 ROK Resources  ROK.V    CAD     2026-12-04      DIVIDENDE              0.03 DETECTE_NON_APPLIQUE YAHOO_YFINANCE
+       12 ROK Resources  ROK.V    CAD     2026-12-10      DIVIDENDE              0.03 DETECTE_NON_APPLIQUE YAHOO_YFINANCE
+
+Fichier TEST : /home/runner/work/MICRO_CAPS_DASHBOARD/MICRO_CAPS_DASHBOARD/DONNEES/TEST_ACTIONS_CORPORATIVES_V3.csv
+
+⚠️ Événements détectés mais NON appliqués.
+🔒 Aucun cash crédité
+🔒 Aucune quantité modifiée
+🔒 T0 inchangé
+
+✅ ÉTAPE 03C TERMINÉE
+
+================================================================================================
+▶ ÉTAPE 04 — Contrôle qualité
+================================================================================================
+====================================================================================================
+🛡️ MICRO CAPS — CONTROLE QUALITE V3.4
+====================================================================================================
+ ID_ligne                     Societe Date_precedente Date_cloture Variation_JJ_pct Performance_depuis_T0_pct Statut_qualite
+        1                Intellicheck      2026-12-14   2026-12-15           +0.00%                   -30.17%             OK
+        2                  InfuSystem      2026-12-14   2026-12-15           +0.00%                   +17.53%             OK
+        3            One Stop Systems      2026-12-14   2026-12-15           +0.00%                   -38.76%             OK
+        4                    Crexendo      2026-12-14   2026-12-15           +0.00%                   -16.34%             OK
+        5               Lifeway Foods      2026-12-14   2026-12-15           +0.00%                    -0.66%             OK
+        6                   ActiveOps      2026-12-14   2026-12-15           +0.00%                   -58.91%             OK
+        7                        STIF      2026-12-14   2026-12-15           -3.02%                   -63.33%             OK
+        8                     MEMSCAP      2026-12-14   2026-12-15           +0.20%                    +1.82%             OK
+        9            Firan Technology      2026-12-14   2026-12-15           +0.00%                   +46.56%             OK
+       10                 Electrovaya      2026-12-14   2026-12-15           +0.00%                   -48.96%             OK
+       11        Covalon Technologies      2026-12-14   2026-12-15           +0.00%                   +13.95%             OK
+       12               ROK Resources      2026-12-14   2026-12-15           +0.00%                   -21.98%             OK
+       13             Made Tech Group      2026-12-14   2026-12-15           +2.04%                    +6.39%             OK
+       14          Zoomd Technologies      2026-12-14   2026-12-15           +0.00%                   -21.98%             OK
+       15                    CEMATRIX      2026-12-14   2026-12-15           +0.00%                   -12.96%             OK
+       16                 CTT Systems      2026-12-14   2026-12-15           +1.92%                   +27.90%             OK
+       17               ICAPE Holding      2026-12-14   2026-12-15           -1.02%                    +4.74%             OK
+       18                       Plejd      2026-12-14   2026-12-15           -3.03%                   -19.53%             OK
+       19             Software Circle      2026-12-14   2026-12-15           +0.00%                   -11.86%             OK
+       20                     Tristel      2026-12-14   2026-12-15           +0.53%                    -3.67%             OK
+       21              Generic Sweden      2026-12-14   2026-12-15           +0.13%                    -5.07%             OK
+       22  Light Science Technologies      2026-12-14   2026-12-15           -5.88%                    -5.72%             OK
+       23                     Growens      2026-12-14   2026-12-15           +2.30%                    +1.14%             OK
+       24                     Hardide      2026-12-14   2026-12-15           +0.00%                   +44.86%             OK
+       25          Kenorland Minerals      2026-12-14   2026-12-15           +0.00%                    -9.35%             OK
+       26                   Sidetrade      2026-12-14   2026-12-15           +0.00%                    +5.08%             OK
+       27                   Cerillion      2026-12-14   2026-12-15           +0.81%                    +8.50%             OK
+       28      Transense Technologies      2026-12-14   2026-12-15           +8.74%                   +51.71%             OK
+       29                Pulsar Group      2026-12-14   2026-12-15           +0.00%                   -24.28%             OK
+       30         Hargreaves Services      2026-12-14   2026-12-15           -0.87%                   +11.98%             OK
+       31                   Broadpeak      2026-12-14   2026-12-15           -1.44%                   -35.68%             OK
+       32                      Entech      2026-12-14   2026-12-15           +0.45%                   -11.04%             OK
+       33  Diagnostic Medical Systems      2026-12-14   2026-12-15           -5.21%                    +0.22%             OK
+       34                  StreamWIDE      2026-12-14   2026-12-15           -1.63%                   -11.73%             OK
+       35                   Sogeclair      2026-12-14   2026-12-15           -4.91%                    -1.59%             OK
+       36 Mon Courtier Énergie Groupe      2026-12-14   2026-12-15           -1.21%                   -12.50%             OK
+       37                       2CRSi      2026-12-14   2026-12-15           +1.20%                   -27.44%             OK
+       38                      WALLIX      2026-12-14   2026-12-15           +1.78%                    +9.81%             OK
+       39                      Arcure      2026-12-14   2026-12-15           -0.93%                   +13.83%             OK
+       40                        IEVA      2026-12-14   2026-12-15           -3.94%                   -24.05%             OK
+
+Synthèse :
+Statut_qualite
+OK    40
+
+Alertes à vérifier : 0
+Erreurs bloquantes : 0
+
+🔒 Une ALERTE >25 % conserve le cours observé, mais bloque l'historisation officielle tant qu'elle est EN_ATTENTE.
+🔒 Une perte réelle CONFIRMEE sera comptée intégralement.
+
+✅ ÉTAPE 04 TERMINÉE
+
+================================================================================================
+▶ ÉTAPE 04B — Résolution économique
+================================================================================================
+============================================================================================
+🧠 MICRO CAPS — MOTEUR ÉCONOMIQUE RÉSOLU
+============================================================================================
+Lignes : 40
+Sans anomalie : 40
+Mouvements réels confirmés : 0
+Faux prix corrigés : 0
+Valeur témoin résolue : 3748.4554 €
+
+Fichier TEST : /home/runner/work/MICRO_CAPS_DASHBOARD/MICRO_CAPS_DASHBOARD/DONNEES/TEST_MOTEUR_RESOLU_V3.csv
+
+🔒 Aucun historique modifié
+🔒 T0 non modifié
+
+✅ ÉTAPE 04B TERMINÉE
+
+================================================================================================
+▶ ÉTAPE 05 — Portefeuilles
+================================================================================================
+============================================================================================
+🔁 MICRO CAPS — REPLAY PORTEFEUILLE GÉRÉ V2
+============================================================================================
+Opérations journalisées : 0
+Positions actives : 40
+Positions sorties archivées : 0
+Cash disponible : 0.0000 €
+
+Comparaison état initial / replay : IDENTIQUE
+
+Fichier TEST :
+/home/runner/work/MICRO_CAPS_DASHBOARD/MICRO_CAPS_DASHBOARD/DONNEES/TEST_ETAT_GERE_RECONSTRUIT.csv
+
+🔒 Journal non modifié
+🔒 Etat initial non modifié
+🔒 T0 non modifié
+============================================================================================
+📊 MICRO CAPS — PORTEFEUILLES V2
+============================================================================================
+Témoin       : 3748.455384 € | -6.288615%
+Géré titres  : 3748.455384 €
+Cash géré    : 0.000000 €
+Géré total   : 3748.455384 € | -6.288615%
+Alpha gestion: +0.0000000000 point
+Positions gérées actives : 40
+Positions archivées : 0
+
+Fichier TEST : /home/runner/work/MICRO_CAPS_DASHBOARD/MICRO_CAPS_DASHBOARD/DONNEES/TEST_PORTEFEUILLES_V3.csv
+
+✅ ÉTAPE 05 TERMINÉE
+
+================================================================================================
+▶ ÉTAPE 06 — Benchmarks
+================================================================================================
+STDERR :
+$^STOXX: possibly delisted; no price data found  (1d 2026-12-15 -> 2026-12-16)
+
+1 Failed download:
+['^STOXX']: possibly delisted; no price data found  (1d 2026-12-15 -> 2026-12-16)
+Traceback (most recent call last):
+  File "/home/runner/work/MICRO_CAPS_DASHBOARD/MICRO_CAPS_DASHBOARD/SCRIPTS_ACTIFS/06_BENCHMARKS.py", line 229, in <module>
+    executer()
+  File "/home/runner/work/MICRO_CAPS_DASHBOARD/MICRO_CAPS_DASHBOARD/SCRIPTS_ACTIFS/06_BENCHMARKS.py", line 117, in executer
+    .derniere_cloture_benchmark(
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/MICRO_CAPS_DASHBOARD/MICRO_CAPS_DASHBOARD/SCRIPTS_ACTIFS/03A_MOTEUR_CLOTURES_V3.py", line 244, in derniere_cloture_benchmark
+    raise RuntimeError(
+RuntimeError: Aucune donnée Yahoo pour STOXX Europe 600
+
+
+⛔ CHAÎNE ARRÊTÉE À L'ÉTAPE 06
+Traceback (most recent call last):
+  File "/home/runner/work/MICRO_CAPS_DASHBOARD/MICRO_CAPS_DASHBOARD/SCRIPTS_ACTIFS/00_EXECUTION_QUOTIDIENNE_V3.py", line 189, in <module>
+    executer()
+  File "/home/runner/work/MICRO_CAPS_DASHBOARD/MICRO_CAPS_DASHBOARD/SCRIPTS_ACTIFS/00_EXECUTION_QUOTIDIENNE_V3.py", line 155, in executer
+    executer_script(
+  File "/home/runner/work/MICRO_CAPS_DASHBOARD/MICRO_CAPS_DASHBOARD/SCRIPTS_ACTIFS/00_EXECUTION_QUOTIDIENNE_V3.py", line 105, in executer_script
+    raise RuntimeError(
+RuntimeError: Échec 06 — Benchmarks
