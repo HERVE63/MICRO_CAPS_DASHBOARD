@@ -93,6 +93,15 @@ def build():
         comparison.append(dict(nom=name,solde=values[i],performance=100*(values[i]/history[0]['soldes'][i]-1),drawdown=dd,rotations=count))
     data['comparatif']=dict(depart=FORK,lignes=comparison,serie=state['serie'],paire=state['paire'],attente=state['attente'])
     data['valuation']+=f" Comparatif depuis le 16/12/2026 · Libre régulé {c:.2f} € · {state['serie']}/3 confirmations · {len(state['journal'])} rotation(s) libre(s)."
+    holdings = [
+        {r['Ticker_cotation']:float(r['Quantite_T0']) for r in module['read']('COHORTE_MICRO_CAPS_T0')},
+        {r['Ticker']:float(r['Quantite']) for r in data['positions'] if r['Statut']=='ACTIF'},
+        state['quantites']]
+    for line,qty,cash in zip(comparison,holdings,[0,totals['gere']['especes_eur'],state['especes']]):
+        if round(sum(prices[k]*q for k,q in qty.items())+cash,2)!=line['solde']:
+            raise ValueError('Solde divergent du détail')
+        line['especes']=cash
+        line['positions']=[dict(ticker=k,quantite=q,eur=round(prices[k]*q,2)) for k,q in sorted(qty.items())]
     return data,state
 
 
