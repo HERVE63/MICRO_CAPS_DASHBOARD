@@ -25,6 +25,7 @@ def replay(root):
  return m
 
 def select_pair(rows,active):
+ if len(active)<=load("10_EXECUTION_MENSUELLE.py").MIN_POSITIONS:return None
  valid=[r for r in rows if r.get('Arbitrage_autorise')=='OUI' and r['Ticker'] in active]
  winners=sorted([r for r in valid if all(float(r[k])>0 for k in KEYS)],key=lambda r:int(r['Rang_momentum']))
  for winner in winners:

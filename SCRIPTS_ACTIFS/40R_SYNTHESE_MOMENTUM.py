@@ -22,15 +22,19 @@ def build():
     if state['date_execution'] != day or not state['arbitrage_autorise'] or adapter.sha(ledger) != state['journal_sha256']:
         raise ValueError('Contrôle 40M périmé, seuil insuffisant ou journal divergent')
     data = json.loads((root/'APPLICATION/momentum-data.json').read_text())
-    if data['journal'] != read('JOURNAL_ARBITRAGES_GERE') or len(data['journal']) != 4:
+    ledger_rows = read('JOURNAL_ARBITRAGES_GERE')
+    if len(data['journal']) < 4 or data['journal'] != ledger_rows[:len(data['journal'])]:
         raise ValueError('Journal à rapprocher')
     replay = adapter.replay(root).executer()
+    adapter.load('10_EXECUTION_MENSUELLE.py').verifier_plancher(replay['nb_actives'])
+    data['journal'] = ledger_rows
+    reconstructed = {r['Ticker']:r for r in read('TEST_ETAT_GERE_RECONSTRUIT')}
     active = {r.Ticker:float(r.Quantite) for r in replay['positions'].itertuples() if r.Statut=='ACTIF'}
     baseline = {r['Ticker_cotation']:float(r['Quantite_T0']) for r in read('COHORTE_MICRO_CAPS_T0')}
     rows = read('EXPERIENCE_MOMENTUM_40')
     quotes = {r['Ticker']:r for r in rows}
     verified = {k for k,r in quotes.items() if r['Statut']=='CALCULABLE_ZONEBOURSE_VERIFIE' and r['Arbitrage_autorise']=='OUI'}
-    if len(rows)!=40 or len(baseline)!=40 or quotes.keys()!=baseline.keys() or len(active)!=38 or len(verified)<35 or len(verified)!=state['lectures_exploitables']:
+    if len(rows)!=40 or len(baseline)!=40 or quotes.keys()!=baseline.keys() or len(active)!=replay["nb_actives"] or not active.keys()<=baseline.keys() or len(verified)<35 or len(verified)!=state['lectures_exploitables']:
         raise ValueError('Couverture ou positions divergentes')
     dates = {quotes[k]['Date_historique'] for k in verified}
     if len(dates)!=1:
@@ -56,13 +60,14 @@ def build():
     managed,a = balance(active,float(replay['cash']))
     static,b = balance(baseline)
     pair = adapter.select_pair(rows,active)
-    proposal = 'Aucune rotation proposée'
+    proposal = 'Plancher de 9 positions atteint' if len(active)==9 else 'Aucune rotation proposée'
     if pair:
         proposal = f"Proposition virtuelle {pair[0]['Societe']} → {pair[1]['Societe']}, non exécutée"
     if len(data['positions'])!=40 or {r['Ticker'] for r in data['positions']}!=baseline.keys():
         raise ValueError('Positions affichées divergentes')
     for pos in data['positions']:
         k = pos['Ticker']
+        pos.update(reconstructed[k])
         if (pos['Statut']=='ACTIF')!=(k in active) or (k in active and abs(float(pos['Quantite'])-active[k])>1e-7):
             raise ValueError('Quantité ou statut divergent '+k)
         row = quotes[k]
@@ -73,7 +78,7 @@ def build():
         pos['Arbitrage_autorise']='NON'
     state['source_dossier']='Collecte privée du '+day
     ext=data['external_state']
-    ext.update(titulaires_valides_actifs=len(verified & active.keys()),decision='EXTERNES_NON_ACTUALISES')
+    ext.update(positions_actives=len(active),titulaires_valides_actifs=len(verified & active.keys()),decision='EXTERNES_NON_ACTUALISES')
     data.update(state=state,generated_at=state['asof_utc'],bilan_momentum=dict(seance=date,gere=managed,temoin=static,ecart_eur=round(a-b,2),alpha_points=round((a-b)/40,6),provisoire=bool(report),report=report))
     note='Bilan provisoire avec Plejd au 30/09/2026. ' if report else ''
     data['valuation']=f"Momentum du {date} · Géré {a:.2f} € · Témoin {b:.2f} € · Écart net {a-b:+.2f} €. {note}{proposal}. Externes du {ext['date_execution']}."

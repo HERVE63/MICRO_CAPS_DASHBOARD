@@ -53,7 +53,7 @@ def review_decision(ops, valid_active, threshold, candidates):
 def main(root=ROOT,asof=None,execute=False):
  asof=asof or datetime.now(timezone.utc);day=asof.astimezone(ZoneInfo('Europe/Paris')).date().isoformat();d=root/'DONNEES'
  config=json.loads((root/'CONFIG/CANDIDATS_EXTERNES_MOMENTUM.json').read_text())
- engine=load('40M_MOMENTUM_EXPERIENCE.py');engine.main(root,asof)
+ engine=load('40M_MOMENTUM_EXPERIENCE.py');coverage=engine.main(root,asof)
  adapter=load('40E_EXECUTER_MOMENTUM_VIRTUEL.py');rep=adapter.replay(root);state=rep.executer()
  active={str(p.Ticker):str(p.ID_position) for p in state['positions'][state['positions'].Statut=='ACTIF'].itertuples()}
  portfolio=[r for r in read(d/'EXPERIENCE_MOMENTUM_40.csv') if r['Ticker'] in active and r['Arbitrage_autorise']=='OUI']
@@ -112,20 +112,20 @@ def main(root=ROOT,asof=None,execute=False):
  for ext in candidates:
   held=[r for r in portfolio if r['Devise']==ext['Devise'] and any(v['Titulaire']==r['Ticker'] and v['Candidat']==ext['Ticker'] and v['Decision']=='ROTATION_POSSIBLE' for v in duels)]
   if held:pair=max(held,key=lambda r:int(r['Rang_momentum'])),ext;break
- if execute and window and len(portfolio)>=engine.MIN_VALIDATED and pair:
+ if execute and window and coverage["arbitrage_autorise"] and pair:
   source,destination=pair
   old=read(journal);opid='MC_'+day.replace('-','')+'_'+active[source['Ticker']]+'_SORTIE'
   if not any(x['ID_operation']==opid for x in old):
    fx_rates,fx_source=rotation_fx(d,pair,adapter.load_fx)
    executor=load('10_EXECUTION_MENSUELLE.py');executor.JOURNAL=journal;executor.PARAMS=root/'CONFIG/PARAMETRES_ARBITRAGE_MICRO_CAPS.csv';oldload=executor.charger
    executor.charger=lambda n:adapter.replay(root) if n=='05C_REPLAY_PORTEFEUILLE_GERE.py' else oldload(n)
-   context={'autorisation_date':day,'mode':'VIRTUEL_MOMENTUM_COMMANDE_UTILISATEUR','valides':len(portfolio),
+   context={'autorisation_date':day,'mode':'VIRTUEL_MOMENTUM_COMMANDE_UTILISATEUR','valides':coverage['lectures_exploitables'],
     'prix':{r['Ticker']:float(r['Cours_devise']) for r in pair},'fx':fx_rates,
     'revue':[{'ID_position':'EXT_'+destination['Ticker'],'Societe':destination['Societe'],'Ticker':destination['Ticker'],'Devise':destination['Devise']}],
     'duels':pd.DataFrame([{'ID_position_source':active[source['Ticker']],'ID_position_destination':'EXT_'+destination['Ticker'],'Type_destination':'CHALLENGER','Part_allocation':1,'Statut_duel':'ALLOCATION_DETERMINEE'}]),
     'commentaire':'SIMULATION VIRTUELLE décision '+day+' sur clôtures connues du '+source['Date_historique']+' ; challenger externe '+destination['Source']+' ; FX BCE '+fx_source['date']+' '+fx_source.get('source','')+' ; aucune note MCPA/SSI.'}
    ops=len(executor.executer(momentum_context=context));rep.executer()
- result={'date_execution':day,'asof_utc':asof.isoformat(),'candidats_repertories':len(registry),'dossiers_relus':len(external),'dossiers_momentum_complets':sum(r['Statut']=='CALCULABLE_ZONEBOURSE_VERIFIE' for r in external),'admissibles_achat':len(candidates),'dossiers_incomplets':len(watch),'positions_actives':len(active),'titulaires_valides_actifs':len(portfolio),'duels_calcules':len(duels),'rotations_possibles':sum(r['Decision']=='ROTATION_POSSIBLE' for r in duels),'operations_ajoutees':ops,'journal_modifie':journal.read_bytes()!=before,'mode_execution_demande':execute,'fenetre_execution':window,'decision':review_decision(ops,len(portfolio),engine.MIN_VALIDATED,candidates),'strategie':'MOMENTUM_UNIQUEMENT','seuil':engine.MIN_VALIDATED,'exclusions_portefeuille':json.loads((d/'ETAT_MOMENTUM_QUOTIDIEN.json').read_text())['lignes_exclues'],'surveillance':'File complète réévaluée quotidiennement ; collecte navigateur progressive par priorité, sans prétendre avoir visité tous les dossiers.'}
+ result={'date_execution':day,'asof_utc':asof.isoformat(),'candidats_repertories':len(registry),'dossiers_relus':len(external),'dossiers_momentum_complets':sum(r['Statut']=='CALCULABLE_ZONEBOURSE_VERIFIE' for r in external),'admissibles_achat':len(candidates),'dossiers_incomplets':len(watch),'positions_actives':len(active),'titulaires_valides_actifs':len(portfolio),'duels_calcules':len(duels),'rotations_possibles':sum(r['Decision']=='ROTATION_POSSIBLE' for r in duels),'operations_ajoutees':ops,'journal_modifie':journal.read_bytes()!=before,'mode_execution_demande':execute,'fenetre_execution':window,'decision':review_decision(ops,coverage['lectures_exploitables'],engine.MIN_VALIDATED,candidates),'strategie':'MOMENTUM_UNIQUEMENT','seuil':engine.MIN_VALIDATED,'exclusions_portefeuille':json.loads((d/'ETAT_MOMENTUM_QUOTIDIEN.json').read_text())['lignes_exclues'],'surveillance':'File complète réévaluée quotidiennement ; collecte navigateur progressive par priorité, sans prétendre avoir visité tous les dossiers.'}
  (d/'ETAT_CONFRONTATION_EXTERNES.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n');print(json.dumps(result,ensure_ascii=False));return result
 if __name__=='__main__':
  ap=argparse.ArgumentParser();ap.add_argument('--execute',action='store_true');args=ap.parse_args();main(execute=args.execute)

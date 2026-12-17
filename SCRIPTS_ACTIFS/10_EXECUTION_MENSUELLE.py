@@ -36,6 +36,12 @@ def journal_avec_ajout(journal_avant, ajout):
     suite=ajout.to_csv(index=False,header=False,lineterminator=fin_de_ligne.decode()).encode("utf-8")
     return journal_avant+separateur+suite
 
+MIN_POSITIONS = 9
+
+def verifier_plancher(nombre):
+    if nombre < MIN_POSITIONS:
+        raise ValueError("Le portefeuille géré doit conserver au moins 9 positions actives")
+
 def executer(dry_run=False, momentum_context=None):
     charger("07AC_CONTROLER_T0.py").executer()
     maintenant=datetime.now(ZoneInfo("Europe/Paris"))
@@ -183,6 +189,8 @@ def executer(dry_run=False, momentum_context=None):
         row['Cash_apres_EUR']=cash_cursor
     ajout=pd.DataFrame(lignes,columns=journal.columns)
     if ajout.empty: return ajout
+    types = ajout["Type_operation"]
+    verifier_plancher(int(positions["Statut"].eq("ACTIF").sum()) - int(types.eq("SORTIE").sum()) + int(types.eq("ENTREE").sum()))
     if dry_run or os.getenv("MICRO_CAPS_DRY_RUN","0")=="1":
         print(f"DRY RUN : {len(ajout)} opération(s), journal inchangé.")
         return ajout
@@ -193,7 +201,7 @@ def executer(dry_run=False, momentum_context=None):
         candidate=Path(temp)/"JOURNAL.csv";candidate.write_bytes(nouveau)
         recep=charger("05C_REPLAY_PORTEFEUILLE_GERE.py")
         recep.JOURNAL=candidate;recep.OUTPUT=Path(temp)/"REPLAY.csv"
-        recep.executer()
+        verifier_plancher(recep.executer()["nb_actives"])
     if JOURNAL.read_bytes()!=journal_avant:
         raise RuntimeError("Journal modifié pendant le contrôle ; aucune écriture.")
     tmp=JOURNAL.with_suffix(".tmp");tmp.write_bytes(nouveau);tmp.replace(JOURNAL)
