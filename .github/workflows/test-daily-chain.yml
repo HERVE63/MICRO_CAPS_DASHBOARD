@@ -1,0 +1,23 @@
+name: Micro Caps - controle de la chaine quotidienne
+on:
+  push:
+    branches: [repair/microcaps-chain-20261030]
+    paths:
+      - 'SCRIPTS_ACTIFS/40D_CHAINE_QUOTIDIENNE.py'
+      - 'CONFIG/CHAINE_MOMENTUM_QUOTIDIENNE.json'
+      - 'tests/test_daily_chain.py'
+      - '.github/workflows/test-daily-chain.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verification:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pandas pandas_market_calendars pytest
+      - run: python -m pytest -q tests/test_daily_chain.py tests/test_momentum_libre.py tests/test_40e_virtual_execution.py
