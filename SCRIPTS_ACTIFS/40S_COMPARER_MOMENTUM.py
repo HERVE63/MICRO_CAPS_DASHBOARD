@@ -43,7 +43,7 @@ def advance(state, day, decision, prices, pair, previous, valid, fee):
 
 def build():
     module=runpy.run_path(str(ROOT/'SCRIPTS_ACTIFS/40R_SYNTHESE_MOMENTUM.py'))
-    data=module['build']()
+    data,prices,mark_dates=module['build'](with_marks=True)
     engine=runpy.run_path(str(ROOT/'SCRIPTS_ACTIFS/40M_MOMENTUM_EXPERIENCE.py'))
     adapter=runpy.run_path(str(ROOT/'SCRIPTS_ACTIFS/40E_EXECUTER_MOMENTUM_VIRTUEL.py'))
     rows=module['read']('EXPERIENCE_MOMENTUM_40')
@@ -59,12 +59,6 @@ def build():
         q={p['Ticker']:float(p['Quantite']) for p in data['positions'] if p['Statut']=='ACTIF'}
         state=dict(depart=FORK,seance=None,quantites=q,especes=totals['gere']['especes_eur'],
                    journal=[],historique=[],paire=None,serie=0,attente=None)
-    prices={}
-    for r in rows:
-        k=r['Ticker']
-        local=935 if totals.get('report') and k==totals['report']['ticker'] else float(r['Cours_devise'])
-        currency='SEK' if k=='PLEJD.ST' else r['Devise']
-        prices[k]=local/adapter['load_fx'](ROOT/'DONNEES',str(day),currency)[1]
     result=adapter['select_pair'](rows,state['quantites'])
     pair=previous=None
     if result and float(result[1]['Momentum_1m_pct'])-float(result[0]['Momentum_1m_pct'])>=15:
@@ -101,7 +95,7 @@ def build():
         if round(sum(prices[k]*q for k,q in qty.items())+cash,2)!=line['solde']:
             raise ValueError('Solde divergent du détail')
         line['especes']=cash
-        line['positions']=[dict(ticker=k,quantite=q,eur=round(prices[k]*q,2)) for k,q in sorted(qty.items())]
+        line['positions']=[dict(ticker=k,quantite=q,eur=round(prices[k]*q,2),date_cours=mark_dates[k]) for k,q in sorted(qty.items())]
     return data,state
 
 

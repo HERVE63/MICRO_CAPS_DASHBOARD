@@ -362,8 +362,8 @@
   "liquidites_eur": 0,
   "reference_eur": 3861.83,
   "provisoire": true,
-  "base100": null,
-  "reference_base100": null,
+  "base100": 100,
+  "reference_base100": 100,
   "repli_pct": null,
   "frais_cumules_eur": 0,
   "journal": [],
@@ -375,8 +375,9 @@
       "reference_eur": 3861.83,
       "provisoire": true,
       "valides": 39,
-      "base100": null,
-      "reference_base100": null
+      "base100": 100,
+      "reference_base100": 100,
+      "performance_provisoire": true
     }
   ],
   "revues": [
@@ -390,5 +391,13 @@
       "note": "Remboursement de capital ROK de 0,03 CAD/action : détachement annoncé le 10/12. Vérifier la convention des cours historiques Premium avant de rejouer le duel, puis contrôler la liquidité, le spread et le cash généré. Aucun droit au remboursement imputé au jumeau au lancement.",
       "source": "https://ch.zonebourse.com/actualite-bourse/rok-resources-inc-approuve-une-distribution-exceptionnelle-payable-le-21-decembre-2026-ou-aux-alen-ce7851d2da81f12c"
     }
-  ]
+  ],
+  "capital_base_eur": 3861.83,
+  "reference_base_eur": 3861.83,
+  "base_provisoire": true,
+  "performance_provisoire": true,
+  "repli_provisoire": true,
+  "premiere_seance_complete": null,
+  "spread_cumule_eur": 0,
+  "valorisees_fraiches": 39
 }

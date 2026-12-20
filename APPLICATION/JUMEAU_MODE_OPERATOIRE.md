@@ -8,8 +8,11 @@ de remise à zéro, aucun ordre réel.
 - **Cohorte pilote :** les 40 Micro Caps existantes. Copie indépendante des 38 lignes
   du B à la clôture du 18 décembre 2026 ; 3 861,83 € et 0 € d'espèces, provisoires
   à cause de Plejd. Les totaux historiques ne sont pas recalculés à partir des
-  lignes arrondies. La base 100 commence sur la première clôture validée à 40/40 ;
-  avant cette base on documente les duels sans mouvement.
+  lignes arrondies. La base 100, commune au B et au jumeau, reste fixée au
+  18 décembre. Elle est provisoire tant que le point de départ n'est pas
+  rapproché. Une clôture ultérieure complète améliore la qualité du solde
+  courant sans remettre le compteur à zéro. Un titre périmé conserve sa
+  dernière valeur vérifiée en euros, mais ne peut pas être arbitré.
 - **Méthode prospective :** Momentum 1/2/3 mois pour proposer un duel. Vérifier la
   qualité du cash après investissements, la valorisation par rapport aux pairs,
   la date des cours, la convention d’ajustement des opérations sur titres et
@@ -30,8 +33,11 @@ de remise à zéro, aucun ordre réel.
   comparée à B, le repli maximal sur clôtures vérifiées, les frais/spread
   agrégés et les décisions publiques sont exportés. Rien de privé, aucun JSON
   de capture ni donnée d’accès. Une clôture incomplète reste visible mais aucune
-  performance n’est certifiée ce jour-là. Le statut provisoire porte sur la
-  valorisation, pas sur l’intégrité du journal.
+  performance n’est certifiée ce jour-là. L'estimation de performance reste
+  visible et explicitement provisoire si l'origine ou la séance est incomplète ;
+  la baisse maximale est estimée si elle traverse des marques provisoires.
+  Aucun recalage rétroactif des valeurs de départ. Le statut provisoire porte
+  sur la valorisation, pas sur l’intégrité du journal.
 
 ## Rejouer sans effet
 
@@ -46,7 +52,7 @@ Entrée privée : `seance` (date cible), `reference_eur` (total B même séance)
 tickers), `cotations` (objet par ticker). Chaque cotation contient
 `seance`, `source=ZONEBOURSE_PREMIUM`, `preuve` (référence privée non publiée),
 `cloture_validee` (booléen attestant la séance locale exacte), `cours_eur`
-(non arrondi), `spread_pct`, `mediane_eur_20j`, `controle_operation_titre`.
+(non arrondi), `signal_valide` (booléen séparé des cours valides : ancrages suffisants et aucune suspension), `spread_pct`, `mediane_eur_20j`, `controle_operation_titre`.
 Les preuves doivent être documentées avant l’appel, le script ne consulte aucun
 site. Pour le duel, voir les champs explicites du test unitaire ; le résumé
 public `resume_public` est à relire avant publication.

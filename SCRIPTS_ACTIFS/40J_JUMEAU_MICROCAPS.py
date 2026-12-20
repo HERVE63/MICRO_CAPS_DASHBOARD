@@ -49,7 +49,16 @@ def evaluate(state, snapshot, decision=None):
         if row.get('source') != 'ZONEBOURSE_PREMIUM' or row.get('seance') != day or not row.get('preuve') or row.get('cloture_validee') is not True:
             continue
         good[ticker] = number(row['cours_eur'], positive=True)
-    s['valides'] = len(good)
+    # La base historique n'est jamais déplacée au premier 40/40 : l'origine reste le clone B.
+    first = next(iter(s['historique']), None)
+    if first is None:
+        raise ValueError('Instantané de départ absent : aucune nouvelle base calculée')
+    s.setdefault('capital_base_eur', number(first['solde_eur'], positive=True))
+    s.setdefault('reference_base_eur', number(first['reference_eur'], positive=True))
+    s.setdefault('base_provisoire', first['provisoire'])
+    eligible = {ticker for ticker in good if marks[ticker].get('signal_valide') is True}
+    s['valides'] = len(eligible)
+    s['valorisees_fraiches'] = len(good)
     s['seance'] = day
     s['provisoire'] = len(good) != 40 or snapshot['reference_verifiee'] is not True
     s['reference_eur'] = round(number(snapshot['reference_eur'], positive=True), 2)
@@ -69,8 +78,8 @@ def evaluate(state, snapshot, decision=None):
     pending = s['attente']
     if pending:
         sell, buy = pending['paire']
-        blocked = (not s['demarrage_valide'] or len(good)<MIN_COVERAGE or day<=pending['seance'] or
-                   sell not in byticker or not {sell,buy}<=good.keys() or bool({sell,buy}&unknown))
+        blocked = (len(eligible)<MIN_COVERAGE or day<=pending['seance'] or
+                   sell not in byticker or not {sell,buy}<=eligible or bool({sell,buy}&unknown))
         for ticker in (sell,buy):
             row = marks.get(ticker,{})
             if row.get('spread_pct') is None or row.get('mediane_eur_20j') is None or row.get('controle_operation_titre') is not True:
@@ -111,14 +120,11 @@ def evaluate(state, snapshot, decision=None):
             raise ValueError('Cours non vérifié pour une nouvelle ligne')
     s['positions'] = [byticker[ticker] for ticker in sorted(byticker)]
     s['solde_eur'] = round(sum(p['quantite']*good[p['ticker']] if p['actuel'] else p['valeur_eur'] for p in s['positions'])+s['liquidites_eur'],2)
-    s['base100'] = s['reference_base100'] = None
-    if not s['provisoire']:
-        if not s['demarrage_valide']:
-            s['demarrage_valide'] = day
-            s['capital_base_eur'] = number(s['solde_eur'],positive=True)
-            s['reference_base_eur'] = s['reference_eur']
-        s['base100'] = 100*s['solde_eur']/s['capital_base_eur']
-        s['reference_base100'] = 100*s['reference_eur']/s['reference_base_eur']
+    if not s['provisoire'] and not s.get('premiere_seance_complete'):
+        s['premiere_seance_complete'] = day
+    s['performance_provisoire'] = bool(s['base_provisoire'] or s['provisoire'])
+    s['base100'] = 100*s['solde_eur']/s['capital_base_eur']
+    s['reference_base100'] = 100*s['reference_eur']/s['reference_base_eur']
     series = [r['base100'] for r in s['historique'] if r['base100'] is not None]
     if s['base100'] is not None:
         series.append(s['base100'])
@@ -127,16 +133,17 @@ def evaluate(state, snapshot, decision=None):
         peak = max(peak,item)
         repli = min(repli,100*(item/peak-1))
     s['repli_pct'] = repli if len(series)>1 else None
-    s['historique'].append({k:s[k] for k in ('seance','solde_eur','reference_eur','provisoire','valides','base100','reference_base100')})
+    s['repli_provisoire'] = bool(s['performance_provisoire'] or any(r.get('performance_provisoire',r['provisoire']) for r in s['historique']))
+    s['historique'].append({k:s[k] for k in ('seance','solde_eur','reference_eur','provisoire','valides','base100','reference_base100','performance_provisoire')})
     if decision:
         pair = decision['paire']
         if not isinstance(pair, list) or len(pair)!=2 or pair[0]==pair[1] or pair[0] not in byticker or not set(pair)<=member:
             raise ValueError('Duel hors périmètre')
         fields = ('momentum_confirme','qualite_cash_justifiee','valorisation_justifiee','operation_titre_rapprochee','liquidite_confirmee')
-        ok = (len(good)>=MIN_COVERAGE and set(pair)<=good.keys() and not (set(pair)&unknown)
+        ok = (len(eligible)>=MIN_COVERAGE and set(pair)<=eligible and not (set(pair)&unknown)
               and all(decision.get(k) is True for k in fields) and bool(decision.get('preuve_privee')))
         status = 'DIFFÉRÉ · AUCUN ARBITRAGE'
-        if ok and s['demarrage_valide']:
+        if ok:
             status = 'SIMULATION À LA PROCHAINE CLÔTURE VALIDÉE'
             s['attente'] = dict(seance=day,paire=pair)
         s['revues'].append(dict(seance=day,statut=status,paire=pair,note=decision['resume_public']))
