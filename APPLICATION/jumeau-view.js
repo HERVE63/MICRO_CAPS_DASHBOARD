@@ -9,11 +9,11 @@ const tbl=(heads,rows)=>'<div class="scroll"><table><thead><tr>'+heads.map(h=>'<
 const row=(cells,stale=false)=>'<tr'+(stale?' data-stale':'')+'><th scope="row">'+cells[0]+'</th>'+cells.slice(1).map(x=>'<td>'+x+'</td>').join("")+'</tr>';
 const card=(label,value)=>'<div><span>'+label+'</span><strong>'+value+'</strong></div>';
 async function render(){
- const response=await fetch("APPLICATION/jumeau-data.json",{cache:"no-store"});
+ const response=await fetch("https://raw.githubusercontent.com/HERVE63/MICRO_CAPS_DASHBOARD/repair/microcaps-chain-20261030/APPLICATION/jumeau-data.json?t="+Date.now(),{cache:"no-store",signal:AbortSignal.timeout(12000)});
  if(!response.ok)throw Error("bad response");
  const d=await response.json();
  if(d.version!==1||date(d.seance)==="—"||!Array.isArray(d.positions)||!Array.isArray(d.revues)||!Array.isArray(d.journal)||!Array.isArray(d.historique)||!Number.isFinite(d.solde_eur)||!Number.isFinite(d.liquidites_eur)) throw Error("bad snapshot");
- const message=d.provisoire?'<p class="notice"><b>Valorisation provisoire.</b> '+esc(d.valorisees_fraiches??d.valides)+'/40 clôtures fraîches. Les dernières valeurs connues sont conservées et les titres concernés sont exclus des arbitrages. Une ligne reportée ne bloque pas la revue des autres.</p>':'';
+ const message=d.provisoire?'<p class="notice"><b>Valorisation provisoire.</b> '+esc(d.valorisees_fraiches??d.valides)+'/40 clôtures fraîches. Les dernières valeurs connues sont conservées et les titres concernés sont exclus des arbitrages. Les lignes reportées ne bloquent pas la revue des autres.</p>':'';
  const cards='<div class="cards">'+card(d.provisoire?"Solde provisoire":"Solde net",m(d.solde_eur))+card("Liquidités",m(d.liquidites_eur))+card("B · référence",m(d.reference_eur))+card("Frais cumulés",m(d.frais_cumules_eur))+'</div>';
  const sum='<p>'+esc(d.positions.length)+' lignes · '+esc(d.valides)+'/40 valeurs admissibles à la revue · '+f(d.frais_vente_pct,1)+' % à la vente, '+f(d.frais_achat_pct,1)+' % à l’achat. L’écart achat-vente simulé est suivi séparément : '+m(d.spread_cumule_eur)+'.</p><p>Depuis le '+date(d.marque_depart)+' · base 100'+(d.performance_provisoire?' provisoire':'')+' : <b>'+f(d.base100)+'</b> · B : <b>'+f(d.reference_base100)+'</b> · Repli maximal'+(d.repli_provisoire?' estimé':'')+' : <b>'+(!Number.isFinite(d.repli_pct)?"—":f(d.repli_pct)+" %")+'</b>.'+(d.base_provisoire?' La référence de départ reste provisoire tant que le cours historique manquant n’est pas rapproché.':'')+'</p>';
  const reviews='<h2>Décisions</h2>'+[...d.revues].reverse().map(r=>'<p><b>'+date(r.seance)+' · '+esc(r.statut)+(r.paire?' · '+esc(r.paire.join(' → ')):'')+'</b><br>'+esc(r.note)+' '+href(r.source)+'</p>').join("");
@@ -23,5 +23,6 @@ async function render(){
  out.innerHTML=message+cards+sum+reviews+holdings+journal+history;
  status.textContent="Clôture du "+date(d.seance)+" · "+d.source;
 }
-render().catch(()=>{status.textContent="Instantané de secours du 18/12/2026 : dernière mise à jour non chargée.";});
+render().catch(()=>{status.textContent="Instantané de secours affiché : actualisation distante indisponible.";});
 })();
+
