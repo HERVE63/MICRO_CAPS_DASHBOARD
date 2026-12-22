@@ -1,26 +1,25 @@
 {
-  "date_execution": "2026-12-14",
-  "asof_utc": "2026-12-14T19:22:19.512187+00:00",
+  "date_execution": "2026-12-22",
+  "asof_utc": "2026-12-22T13:20:56.148524+01:00",
   "titulaires": 40,
-  "lectures_exploitables": 0,
-  "lignes_sans_cotation_actualisee": 40,
-  "statut": "SEUIL_35_NON_ATTEINT",
+  "lectures_exploitables": 39,
+  "lignes_sans_cotation_actualisee": 1,
+  "statut": "PRET_POUR_REVUE_HEBDOMADAIRE",
   "regle_cloture": "Dernière séance strictement antérieure au jour du contrôle (Europe/Paris), calendrier de chaque marché",
   "source_requise": "Zonebourse, consultation individuelle navigateur",
-  "source_dossier": "DONNEES/ZONEBOURSE_NAVIGATEUR/2026-12-14",
+  "source_dossier": "DONNEES/ZONEBOURSE_NAVIGATEUR/2026-12-22",
   "frais_vente_pct": 2.5,
   "frais_achat_pct": 2.5,
   "friction_vente_achat_pct": 4.8780487804877986,
-  "journal_sha256": "fe459b38007dbfa069aa43d7c185b30b10a4bb2bde440ea4e7b7dfcd45d9d6d7",
+  "journal_sha256": "48a8a98c23e79736cfe77874cf1d50b5eb14689c3d79bdc1fee34b8eff886d26",
   "transactions": 0,
   "arbitrage_automatique": "DESACTIVE",
-  "classement": "DIAGNOSTIC_PARTIEL",
+  "classement": "PERIMETRE_VALIDE_35_MINIMUM",
   "temoin": "40 positions T0 figées; aucune valorisation complète réétiquetée comme Zonebourse actuelle",
   "blocage_collecte": null,
   "seuil_minimum_valides": 35,
-  "arbitrage_autorise": false,
-  "perimetre_arbitrable": [],
-  "lignes_exclues": [
+  "arbitrage_autorise": true,
+  "perimetre_arbitrable": [
     "IDN",
     "INFU",
     "OSS",
@@ -38,7 +37,6 @@
     "CEMX.TO",
     "CTT.ST",
     "ALICA.PA",
-    "PLEJD.ST",
     "SFT.L",
     "TSTL.L",
     "GENI.ST",
@@ -62,6 +60,9 @@
     "ALCUR.PA",
     "ALIEV.PA"
   ],
-  "confrontation": "BLOQUEE",
+  "lignes_exclues": [
+    "PLEJD.ST"
+  ],
+  "confrontation": "PARTIELLE_AUTORISEE",
   "suspensions_documentees": []
 }
