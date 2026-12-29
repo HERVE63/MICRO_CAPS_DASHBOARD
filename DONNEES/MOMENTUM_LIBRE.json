@@ -1,6 +1,6 @@
 {
   "depart": "2026-12-16",
-  "seance": "2026-12-23",
+  "seance": "2026-12-28",
   "quantites": {
     "IDN": 49.6807422416242,
     "INFU": 8.835576722771432,
@@ -79,12 +79,22 @@
         3888.89
       ],
       "provisoire": true
+    },
+    {
+      "date": "2026-12-28",
+      "soldes": [
+        3885.6,
+        3887.84,
+        3899.14
+      ],
+      "provisoire": true
     }
   ],
   "paire": [
-    "ALBPK.PA",
+    "ALSTW.PA",
     "ALLIX.PA"
   ],
   "serie": 1,
-  "attente": null
+  "attente": null,
+  "seance_paire": "2026-12-28"
 }
