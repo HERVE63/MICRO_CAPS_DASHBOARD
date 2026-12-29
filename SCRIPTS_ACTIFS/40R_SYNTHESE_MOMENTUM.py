@@ -26,12 +26,15 @@ def prices_for_session(previous, quotes, common_date, validate, fx):
     prices, reports, mark_dates = {}, [], {}
     for ticker, row in quotes.items():
         local_date = row.get('Date_historique')
-        fresh = (local_date == common_date and row.get('Statut') in PRICE_STATUSES
-                 and bool(row.get('Cours_devise')))
+        # Une place fermée peut avoir une dernière séance distincte, mais exacte.
+        # Sans date attendue explicite, l'ancien contrat (date commune) reste en vigueur.
+        expected = row.get('Date_cloture_attendue') or common_date
+        fresh = (bool(local_date) and local_date == expected and local_date <= common_date
+                 and row.get('Statut') in PRICE_STATUSES and bool(row.get('Cours_devise')))
         if fresh:
             if not validate(ticker, row):
                 raise ValueError('Preuve du cours frais divergente : '+ticker)
-            eur = float(row['Cours_devise']) / fx(common_date, row['Devise'])
+            eur = float(row['Cours_devise']) / fx(local_date, row['Devise'])
             mark_dates[ticker] = local_date
         else:
             p = previous_a.get(ticker, {})
@@ -79,9 +82,12 @@ def build(with_marks=False):
     if len(rows)!=40 or len(baseline)!=40 or quotes.keys()!=baseline.keys() or len(active)!=replay["nb_actives"] or not active.keys()<=baseline.keys() or len(verified)<35 or len(verified)!=state['lectures_exploitables']:
         raise ValueError('Couverture ou positions divergentes')
     dates = {quotes[k]['Date_historique'] for k in verified}
-    if len(dates)!=1:
-        raise ValueError('Séances différentes')
-    date = dates.pop()
+    if not dates or any(quotes[k]['Date_historique'] != quotes[k]['Date_cloture_attendue']
+                        for k in verified):
+        raise ValueError('Clôture locale attendue divergente')
+    # La séance du bilan indique la plus récente clôture validée, non une
+    # prétendue clôture universelle. Chaque ligne conserve sa date propre.
+    date = max(dates)
     if data['bilan_momentum']['seance'] > date:
         raise ValueError('Bilan publié plus récent')
     def validate(k,r):

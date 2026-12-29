@@ -42,13 +42,15 @@ def evaluate(state, snapshot, decision=None):
     if len(member) != 40:
         raise ValueError('Référentiel Micro Caps incomplet')
     marks = snapshot['cotations']
-    good = {}
+    good, mark_dates = {}, {}
     for ticker, row in marks.items():
         if ticker not in member:
             continue
-        if row.get('source') != 'ZONEBOURSE_PREMIUM' or row.get('seance') != day or not row.get('preuve') or row.get('cloture_validee') is not True:
+        local = row.get('seance')
+        if row.get('source') != 'ZONEBOURSE_PREMIUM' or not local or local != (row.get('seance_attendue') or day) or close_date(local)>day or not row.get('preuve') or row.get('cloture_validee') is not True:
             continue
         good[ticker] = number(row['cours_eur'], positive=True)
+        mark_dates[ticker] = local
     # La base historique n'est jamais déplacée au premier 40/40 : l'origine reste le clone B.
     first = next(iter(s['historique']), None)
     if first is None:
@@ -78,7 +80,10 @@ def evaluate(state, snapshot, decision=None):
     pending = s['attente']
     if pending:
         sell, buy = pending['paire']
-        blocked = (len(eligible)<MIN_COVERAGE or day<=pending['seance'] or
+        execution_date = mark_dates.get(sell)
+        same_local = execution_date is not None and execution_date == mark_dates.get(buy)
+        wait_for_close = same_local and {sell,buy}<=eligible and execution_date<=pending['seance']
+        blocked = (not same_local or execution_date<=pending['seance'] or len(eligible)<MIN_COVERAGE or day<=pending['seance'] or
                    sell not in byticker or not {sell,buy}<=eligible or bool({sell,buy}&unknown))
         for ticker in (sell,buy):
             row = marks.get(ticker,{})
@@ -90,7 +95,9 @@ def evaluate(state, snapshot, decision=None):
             gross = byticker[sell]['quantite']*good[sell]
             if any(gross > marks[t]['mediane_eur_20j']*MAX_PARTICIPATION for t in (sell,buy)):
                 blocked = True
-        if blocked:
+        if wait_for_close:
+            pass  # La place était fermée : conserver la décision jusqu'à une nouvelle clôture.
+        elif blocked:
             s['revues'].append(dict(seance=day,statut='SIMULATION ANNULÉE',paire=pending['paire'],
                                     note='Clôtures, opération sur titre, spread ou liquidité non validés à la séance d’exécution.'))
         else:
@@ -108,14 +115,15 @@ def evaluate(state, snapshot, decision=None):
             dst['quantite'] += added
             s['frais_cumules_eur'] += fees
             s['spread_cumule_eur'] += spread
-            s['journal'].append(dict(seance=day,seance_decision=pending['seance'],vente=sell,
+            s['journal'].append(dict(seance=execution_date,seance_decision=pending['seance'],vente=sell,
                                      achat=buy,quantite_achetee=added,frais_eur=round(fees,2),spread_eur=round(spread,2)))
-        s['attente'] = None
+        if not wait_for_close:
+            s['attente'] = None
     for ticker, p in byticker.items():
         p['actuel'] = ticker in good and ticker not in unknown
         if p['actuel']:
             p['valeur_eur'] = round(p['quantite']*good[ticker],2)
-            p['date_cours'] = day
+            p['date_cours'] = mark_dates[ticker]
         elif 'valeur_eur' not in p:
             raise ValueError('Cours non vérifié pour une nouvelle ligne')
     s['positions'] = [byticker[ticker] for ticker in sorted(byticker)]
@@ -140,10 +148,10 @@ def evaluate(state, snapshot, decision=None):
         if not isinstance(pair, list) or len(pair)!=2 or pair[0]==pair[1] or pair[0] not in byticker or not set(pair)<=member:
             raise ValueError('Duel hors périmètre')
         fields = ('momentum_confirme','qualite_cash_justifiee','valorisation_justifiee','operation_titre_rapprochee','liquidite_confirmee')
-        ok = (len(eligible)>=MIN_COVERAGE and set(pair)<=eligible and not (set(pair)&unknown)
+        ok = (len(eligible)>=MIN_COVERAGE and set(pair)<=eligible and mark_dates.get(pair[0])==mark_dates.get(pair[1]) and not (set(pair)&unknown)
               and all(decision.get(k) is True for k in fields) and bool(decision.get('preuve_privee')))
         status = 'DIFFÉRÉ · AUCUN ARBITRAGE'
-        if ok:
+        if ok and s['attente'] is None:
             status = 'SIMULATION À LA PROCHAINE CLÔTURE VALIDÉE'
             s['attente'] = dict(seance=day,paire=pair)
         s['revues'].append(dict(seance=day,statut=status,paire=pair,note=decision['resume_public']))

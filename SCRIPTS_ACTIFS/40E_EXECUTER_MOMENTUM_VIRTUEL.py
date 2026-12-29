@@ -29,7 +29,7 @@ def select_pair(rows,active):
  valid=[r for r in rows if r.get('Arbitrage_autorise')=='OUI' and r['Ticker'] in active]
  winners=sorted([r for r in valid if all(float(r[k])>0 for k in KEYS)],key=lambda r:int(r['Rang_momentum']))
  for winner in winners:
-  losers=[r for r in valid if r['Devise']==winner['Devise'] and all(float(r[k])<0 for k in KEYS)]
+  losers=[r for r in valid if r['Devise']==winner['Devise'] and r.get('Date_historique')==winner.get('Date_historique') and all(float(r[k])<0 for k in KEYS)]
   if losers:return max(losers,key=lambda r:int(r['Rang_momentum'])),winner
  return None
 

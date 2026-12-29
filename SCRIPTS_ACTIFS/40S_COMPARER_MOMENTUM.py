@@ -15,7 +15,7 @@ def allowed(log, buy, day):
             (day-date.fromisoformat(r['date'])).days >= 7 for r in recent))
 
 
-def advance(state, day, decision, prices, pair, previous, valid, fee):
+def advance(state, day, decision, prices, pair, previous, valid, fee, mark_dates=None, pair_session=None):
     if state['seance'] and day.isoformat() <= state['seance']:
         if day.isoformat() == state['seance']:
             return
@@ -24,19 +24,33 @@ def advance(state, day, decision, prices, pair, previous, valid, fee):
     pending = state['attente']
     if pending and day.isoformat() > pending['decision']:
         sell,buy = pending['paire']
-        if {sell,buy} <= valid and len(q)>9 and allowed(log,buy,day):
-            amount = q[sell]*prices[sell]
-            net = amount*(1-fee)/(1+fee)
-            added = net/prices[buy]
-            q[buy] += added
-            log.append(dict(date=day.isoformat(),vente=sell,achat=buy,decision=pending['decision'],
-                            vendus=q.pop(sell),ajoutes=added,frais_eur=amount-net))
-        state['attente']=None
-        state['serie']=0
+        sale_date = (mark_dates or {}).get(sell, day.isoformat())
+        buy_date = (mark_dates or {}).get(buy, day.isoformat())
+        fresh_pair = {sell,buy} <= valid and sale_date == buy_date
+        # Un jour férié sur la place de la paire ne constitue pas une exécution.
+        wait_for_close = fresh_pair and sale_date <= pending['decision']
+        if not wait_for_close:
+            if fresh_pair and sale_date > pending['decision'] and len(q)>9 and allowed(log,buy,date.fromisoformat(sale_date)):
+                amount = q[sell]*prices[sell]
+                net = amount*(1-fee)/(1+fee)
+                added = net/prices[buy]
+                q[buy] += added
+                log.append(dict(date=sale_date,vente=sell,achat=buy,decision=pending['decision'],
+                                vendus=q.pop(sell),ajoutes=added,frais_eur=amount-net))
+            state['attente']=None
+            state['serie']=0
     if not pair or state['attente'] or len(q)<=9 or not set(pair)<=q.keys() or not set(pair)<=valid:
         pair=None
-    n = state['serie'] if pair and state['paire']==pair and state['seance']==previous else 0
-    state.update(seance=day.isoformat(),paire=pair,serie=min(n+1,3) if pair else 0)
+    observed = pair_session or day.isoformat()
+    last_observed = state.get('seance_paire', state['seance'])
+    same = bool(pair and state['paire']==pair)
+    if same and last_observed==observed:
+        # Réévaluation du même cours, pas une confirmation supplémentaire.
+        state['seance']=day.isoformat()
+        return
+    n = state['serie'] if same and last_observed==previous else 0
+    state.update(seance=day.isoformat(),seance_paire=observed if pair else None,
+                 paire=pair,serie=min(n+1,3) if pair else 0)
     if pair and state['serie']==3 and allowed(log,pair[1],decision):
         state['attente']=dict(paire=pair,decision=decision.isoformat())
 
@@ -60,13 +74,15 @@ def build():
         state=dict(depart=FORK,seance=None,quantites=q,especes=totals['gere']['especes_eur'],
                    journal=[],historique=[],paire=None,serie=0,attente=None)
     result=adapter['select_pair'](rows,state['quantites'])
-    pair=previous=None
+    pair=previous=pair_session=None
     if result and float(result[1]['Momentum_1m_pct'])-float(result[0]['Momentum_1m_pct'])>=15:
         pair=[r['Ticker'] for r in result]
-        previous=str(engine['sessions'](pair[0],day-timedelta(days=20),day-timedelta(days=1))[-1])
+        pair_session=result[0]['Date_historique']
+        local_day=date.fromisoformat(pair_session)
+        previous=str(engine['sessions'](pair[0],local_day-timedelta(days=20),local_day-timedelta(days=1))[-1])
     if data['state']['frais_vente_pct']!=2.5 or data['state']['frais_achat_pct']!=2.5:
         raise ValueError('Frais à rapprocher')
-    advance(state,day,decision,prices,pair,previous,{r['Ticker'] for r in valid},0.025)
+    advance(state,day,decision,prices,pair,previous,{r['Ticker'] for r in valid},0.025,mark_dates,pair_session)
     c=round(sum(n*prices[k] for k,n in state['quantites'].items())+state['especes'],2)
     values=[totals['temoin']['total_eur'],totals['gere']['total_eur'],c]
     history=state['historique']

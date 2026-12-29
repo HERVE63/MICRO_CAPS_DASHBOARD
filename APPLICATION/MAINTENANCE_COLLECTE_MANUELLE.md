@@ -5,3 +5,20 @@
 - Installer les dépendances de `requirements-microcaps-momentum.txt`, puis appeler le moteur existant `40D_CHAINE_QUOTIDIENNE.py` selon son aide, dans une copie privée du dernier commit. Ne pas fabriquer de cotations ou confirmations intermédiaires ; respecter jours de bourse et tolérances, Plejd constante. Ne pas introduire de signal ou règle d’arbitrage nouveau. Calculer le Jumeau avec son moteur et son journal existants.
 - Préparer la sortie publiable dans un nouveau dossier avec `python SCRIPTS_ACTIFS/40P_PUBLICATION_PRIVEE.py SORTIE_QUOTIDIENNE DOSSIER_PUBLICATION --indices PREUVES_INDICES.json --jumeau SNAPSHOT_JUMEAU.json` (Node.js requis). Les indices absents restent indisponibles, jamais reportés sous une date nouvelle. Le comparatif conserve les bases historiques affichées (01/10 et 16/12). Le fichier Jumeau doit être calculé sur la même séance.
 - Tester `python -m unittest discover -s tests -p 'test_40p_publication.py'`. Vérifier le manifeste, la branche et les journaux. Publier exclusivement la liste filtrée dont les empreintes sont validées, en un commit atomique, avec contrôle du SHA de départ. Conserver les entrées et sorties privées dans Library, et vérifier les deux vues mobiles en lecture réelle. Si une étape échoue, garder le dernier état valide ; pas de doublon ni de nouvelle alerte identique.
+
+## Calendriers distincts – correctif du 29 décembre 2026
+
+Le bilan prend comme date la plus récente des clôtures locales vérifiées. Une
+ligne est fraîche si elle correspond à la dernière séance attendue de sa
+propre place, antérieure au jour du contrôle, y compris si cette place était
+fermée un jour où d’autres étaient ouvertes. La preuve et le taux BCE de
+la date locale restent obligatoires ; l'absence réelle conserve la dernière
+marque EUR documentée, sans modifier la quantité. Aucun report n'est antidaté.
+Pour une rotation B, les deux clôtures doivent avoir la même date. Pour C,
+les confirmations sont comptées sur les séances locales distinctes de la paire,
+et l'exécution exige deux nouvelles clôtures communes strictement après la
+décision. Le jumeau accepte, dans l’instantané privé, `seance_attendue` pour
+documenter une date locale différente de celle du bilan et conserve
+`date_cours` réelle. Lorsqu'une place est fermée, une décision en attente
+n'est pas exécutée avec une clôture antérieure. Barème, seuil de couverture,
+T0, journaux historiques et autres filtres inchangés.
