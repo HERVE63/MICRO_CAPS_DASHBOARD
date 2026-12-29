@@ -5,6 +5,7 @@ calcule sur les lignes historiques datées et prépare une revue, sans journalis
 """
 import argparse,calendar,csv,hashlib,json,math,re
 from pathlib import Path
+from functools import lru_cache
 from datetime import date,datetime,timedelta,timezone
 from zoneinfo import ZoneInfo
 import pandas_market_calendars as mcal
@@ -24,9 +25,16 @@ def numeric(v):
     return n
 def calendar_code(t):
     return next((v for k,v in {'.PA':'XPAR','.L':'XLON','.MI':'XMIL','.ST':'XSTO','.TO':'XTSE','.V':'XTSE'}.items() if t.endswith(k)),'NYSE')
-def sessions(t,start,end):return [d.date() for d in mcal.get_calendar(calendar_code(t)).valid_days(start_date=start,end_date=end)]
+@lru_cache(maxsize=32)
+def market_calendar(code):
+    return mcal.get_calendar(code)
+@lru_cache(maxsize=512)
+def _session_dates(code,start,end):
+    return tuple(d.date() for d in market_calendar(code).valid_days(start_date=start,end_date=end))
+def sessions(t,start,end):
+    return list(_session_dates(calendar_code(t),start,end))
 def latest_closed(t,asof):
-    s=mcal.get_calendar(calendar_code(t)).schedule(start_date=asof.date()-timedelta(days=15),end_date=asof.date())
+    s=market_calendar(calendar_code(t)).schedule(start_date=asof.date()-timedelta(days=15),end_date=asof.date())
     done=s[s.market_close<=asof]
     if done.empty:raise ValueError('Calendrier sans séance terminée')
     return done.index[-1].date()
@@ -95,7 +103,7 @@ def calculate(record,ticker,asof):
     available=[d for d in history if d<=expected]
     if not available:raise ValueError('Aucune clôture historique disponible avant la séance cible '+str(expected))
     selected=max(available)
-    market=mcal.get_calendar(calendar_code(ticker))
+    market=market_calendar(calendar_code(ticker))
     closed_at=market.schedule(start_date=selected,end_date=selected).iloc[0].market_close.to_pydatetime()
     if captured<closed_at:raise ValueError('Lecture antérieure à la clôture historique retenue')
     header_qd=qd;header_clock=clock;header_type=quote_type

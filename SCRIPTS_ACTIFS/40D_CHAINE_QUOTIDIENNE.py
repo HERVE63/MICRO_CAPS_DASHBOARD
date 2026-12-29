@@ -69,6 +69,24 @@ def process(work, now):
         write(audit_path, history)
         state = engine.main(work, now)
     data, free = load(work, '40S_COMPARER_MOMENTUM.py').build()
+    # 40M vérifie les sources; son compteur ne décrit pas les opérations
+    # de la revue exécutée ensuite. Rapprocher l'affichage du journal/audit.
+    today = next((r for r in history if r['date']==str(day)), None)
+    if today and today['statut']=='EXECUTEE':
+        review = json.loads((d/today['audit']).read_text())
+        data['internal_review'] = {k: review[k] for k in
+            ('date_decision','date_prix','rotation','operations_ajoutees','frais_EUR')}
+        data['internal_review'].update(statut='EXECUTEE', motif=(
+            'Rotation virtuelle '+review['rotation']['sortie']+' → '+review['rotation']['renforcement']
+            +f"; frais {review['frais_EUR']:.2f} € ; clôtures du {review['date_prix']}."))
+        data['state'].update(transactions=review['operations_ajoutees'],
+            statut='REVUE_HEBDOMADAIRE_EXECUTEE')
+    elif today and today['statut']=='SANS_ROTATION':
+        data['internal_review'] = dict(date_decision=str(day), statut='SANS_ROTATION',
+            motif=today['motif'])
+        data['state'].update(transactions=0, statut='REVUE_HEBDOMADAIRE_SANS_ROTATION')
+    data['state']['arbitrage_automatique']='VIRTUEL_AUTORISE_CONDITIONNEL'
+    write(d/'ETAT_MOMENTUM_QUOTIDIEN.json', data['state'])
     data['journal_libre'] = free['journal']
     data['revues_hebdomadaires'] = history
     data['fonctionnement'] = dict(collecte='QUOTIDIENNE_APRES_CLOTURE', minimum_positions=9,
