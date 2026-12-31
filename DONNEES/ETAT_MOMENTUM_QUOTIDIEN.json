@@ -1,18 +1,18 @@
 {
-  "date_execution": "2026-12-29",
-  "asof_utc": "2026-12-29T14:21:12.536563+01:00",
+  "date_execution": "2026-12-31",
+  "asof_utc": "2026-12-31T09:24:09.812099+01:00",
   "titulaires": 40,
-  "lectures_exploitables": 39,
-  "lignes_sans_cotation_actualisee": 1,
-  "statut": "REVUE_HEBDOMADAIRE_EXECUTEE",
+  "lectures_exploitables": 38,
+  "lignes_sans_cotation_actualisee": 2,
+  "statut": "PRET_POUR_REVUE_HEBDOMADAIRE",
   "regle_cloture": "Dernière séance strictement antérieure au jour du contrôle (Europe/Paris), calendrier de chaque marché",
   "source_requise": "Zonebourse, consultation individuelle navigateur",
-  "source_dossier": "Collecte privée du 2026-12-29",
+  "source_dossier": "Collecte privée du 2026-12-31",
   "frais_vente_pct": 2.5,
   "frais_achat_pct": 2.5,
   "friction_vente_achat_pct": 4.8780487804877986,
   "journal_sha256": "39869570eab597b5edfb27d86240c75f7e69068d91f61d03639c96e1790bcbff",
-  "transactions": 2,
+  "transactions": 0,
   "arbitrage_automatique": "VIRTUEL_AUTORISE_CONDITIONNEL",
   "classement": "PERIMETRE_VALIDE_35_MINIMUM",
   "temoin": "40 positions T0 figées; aucune valorisation complète réétiquetée comme Zonebourse actuelle",
@@ -47,7 +47,6 @@
     "ALBFR.PA",
     "CER.L",
     "TRT.L",
-    "PULS.L",
     "HSP.L",
     "ALBPK.PA",
     "ALESE.PA",
@@ -61,7 +60,8 @@
     "ALIEV.PA"
   ],
   "lignes_exclues": [
-    "PLEJD.ST"
+    "PLEJD.ST",
+    "PULS.L"
   ],
   "confrontation": "PARTIELLE_AUTORISEE",
   "suspensions_documentees": []
