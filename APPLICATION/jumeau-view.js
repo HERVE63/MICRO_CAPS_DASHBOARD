@@ -20,9 +20,11 @@ async function render(){
  const holdings='<h2>Positions</h2>'+tbl(["Valeur","Titres","Valeur","Cours au"],d.positions.map(p=>row([esc(p.societe)+'<small>'+esc(p.ticker)+'</small>',f(p.quantite,4),m(p.valeur_eur),date(p.date_cours)+(p.actuel?'':' · report')],!p.actuel)));
  const journal='<h2>Journal indépendant</h2>'+(d.journal.length?tbl(["Séance","Vente → achat","Frais","Spread estimé"],[...d.journal].reverse().map(t=>row([date(t.seance),esc(t.vente+' → '+t.achat),m(t.frais_eur),m(t.spread_eur)]))):'<p>Aucun arbitrage exécuté.</p>');
  const history='<h2>Historique</h2>'+tbl(["Séance","Jumeau (base 100)","B (base 100)"],[...d.historique].reverse().map(t=>row([date(t.seance)+(t.provisoire||t.performance_provisoire?' · provisoire':''),f(t.base100),f(t.reference_base100)],t.provisoire)));
- out.innerHTML=message+cards+sum+reviews+holdings+journal+history;
+ const regularisations=Array.isArray(d.regularisations_comptables)&&d.regularisations_comptables.length?'<h2>Régularisations comptables</h2>'+[...d.regularisations_comptables].reverse().map(r=>'<p><b>'+date(r.date_decision)+' · '+esc(r.ticker)+' · '+esc(r.statut)+'</b><br>'+esc(r.evenement)+' · '+m(r.marque_avant_eur)+' → '+m(r.marque_apres_eur)+' · Écart P&amp;L : '+(r.delta_valorisation_eur>0?'+':'')+m(r.delta_valorisation_eur)+' · Flux : '+m(r.flux_eur)+'.<br>'+esc(r.note)+'</p>').join(""):'';
+ out.innerHTML=message+cards+sum+reviews+regularisations+holdings+journal+history;
  status.textContent="Clôture du "+date(d.seance)+" · "+d.source;
 }
 render().catch(()=>{status.textContent="Instantané de secours affiché : actualisation distante indisponible.";});
 })();
+
 

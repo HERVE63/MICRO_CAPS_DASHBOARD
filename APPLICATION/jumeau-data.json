@@ -337,9 +337,9 @@
       "ticker": "ROK.V",
       "societe": "ROK Resources",
       "quantite": 503.803120169406,
-      "valeur_eur": 76.62,
-      "date_cours": "2026-12-18",
-      "actuel": false
+      "valeur_eur": 80.66,
+      "date_cours": "2026-12-30",
+      "actuel": true
     },
     {
       "ticker": "TRT.L",
@@ -358,11 +358,11 @@
       "actuel": true
     }
   ],
-  "solde_eur": 3974.48,
+  "solde_eur": 3978.52,
   "liquidites_eur": 0,
   "reference_eur": 3976.08,
   "provisoire": true,
-  "base100": 102.91701084718903,
+  "base100": 103.02162446301365,
   "reference_base100": 102.95844198216908,
   "repli_pct": 0,
   "frais_cumules_eur": 0,
@@ -411,11 +411,11 @@
     },
     {
       "seance": "2026-12-30",
-      "solde_eur": 3974.48,
+      "solde_eur": 3978.52,
       "reference_eur": 3976.08,
       "provisoire": true,
       "valides": 38,
-      "base100": 102.91701084718903,
+      "base100": 103.02162446301365,
       "reference_base100": 102.95844198216908,
       "performance_provisoire": true
     }
@@ -457,5 +457,24 @@
   "repli_provisoire": true,
   "premiere_seance_complete": null,
   "spread_cumule_eur": 0,
-  "valorisees_fraiches": 39
+  "valorisees_fraiches": 39,
+  "regularisations_comptables": [
+    {
+      "id": "ROK-V-2026-12-10-RETOUR-CAPITAL",
+      "ticker": "ROK.V",
+      "date_decision": "2026-12-31",
+      "seance": "2026-12-30",
+      "evenement": "Remboursement de capital de 0,03 CAD/action, détachement du 10/12/2026",
+      "date_marque_avant": "2026-12-18",
+      "marque_avant_eur": 76.62,
+      "date_marque_apres": "2026-12-30",
+      "marque_apres_eur": 80.66,
+      "delta_valorisation_eur": 4.04,
+      "solde_avant_eur": 3974.48,
+      "solde_apres_eur": 3978.52,
+      "flux_eur": 0,
+      "statut": "CLÔTURÉ · RÉGULARISATION P&L DE VALORISATION",
+      "note": "Autorisation utilisateur du 31/12/2026 : écart de valorisation repris en P&L non réalisé, sans créance ni écriture de cash (Jumeau créé après détachement). Reprise de la clôture quotidienne vérifiée. Aucune transaction ni confirmation rétroactive. Tout nouvel événement sur titre et les contrôles de spread/liquidité demeurent soumis au protocole normal."
+    }
+  ]
 }

@@ -22,3 +22,24 @@ documenter une date locale différente de celle du bilan et conserve
 `date_cours` réelle. Lorsqu'une place est fermée, une décision en attente
 n'est pas exécutée avec une clôture antérieure. Barème, seuil de couverture,
 T0, journaux historiques et autres filtres inchangés.
+
+## Clôture de l’événement ROK Resources — Jumeau, décision du 31/12/2026
+
+Le remboursement de capital ROK.V de 0,03 CAD/action, détaché le 10/12/2026,
+est clos dans le Jumeau à la demande du propriétaire : son démarrage est
+postérieur au détachement, donc aucune créance ni entrée de liquidités.
+La régularisation P&L non réalisée est documentée dans
+`APPLICATION/jumeau-data.json` sous `regularisations_comptables`.
+La marque ROK du 30/12 (80,66 €) remplace celle reportée du 18/12 (76,62 €),
+sans nouvel arbitrage ni nouvelle séance et sans modifier la base initiale.
+Le solde constaté passe de 3 974,48 à 3 978,52 €.
+
+Dès la prochaine collecte, ne pas réintroduire ce même événement clos dans
+`operations_titres_non_rapprochees` ; reprendre chaque clôture ROK fraîche,
+validée par Zonebourse Premium avec FX BCE de la date, de la même façon que
+les autres positions. Conserver l’historique de régularisation au fil des
+publications et ne jamais créditer le remboursement rétroactivement.
+Tout **nouvel** événement ROK non rapproché reste soumis intégralement aux
+protections existantes, et les critères de spread, liquidité et décision
+indépendante restent inchangés. Aucun changement de T0, frais, règles ou
+moteurs A/B/C. Plejd reste reportée jusqu'à une cotation vérifiée.
